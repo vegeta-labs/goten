@@ -1,11 +1,12 @@
 // Test Plan §4, M3 end-to-end cases.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { reviewSample, start, watchConsole } from './helpers'
+import { reviewSample, reviewTestDealN, startSample, startTestDealN, watchConsole } from './helpers'
 
+/** Test deal N (Test Plan §3b), reviewed, through allocation into the exit. */
 async function toExit(page: Page) {
-  await start(page)
-  await reviewSample(page)
+  await startTestDealN(page)
+  await reviewTestDealN(page)
   await page.getByRole('button', { name: 'Hand off to allocation' }).click()
   await expect(page.getByTestId('alloc-totals')).toContainText('£100,395.00')
   await page.getByRole('button', { name: 'Hand off to exit distribution' }).click()
@@ -13,7 +14,43 @@ async function toExit(page: Page) {
 
 const step = (page: Page, label: string) => page.getByRole('table', { name: 'Waterfall steps' }).locator('tr', { hasText: label })
 
-test('E2E-01b sample → allocation → hand off to exit → exit figures match Test Plan §3', async ({ page }) => {
+test('E2E-01b sample Senzu → allocation → hand off to exit → exit figures match Test Plan §3', async ({ page }) => {
+  const problems = watchConsole(page)
+  await startSample(page)
+  await reviewSample(page)
+  await page.getByRole('button', { name: 'Hand off to allocation' }).click()
+  await expect(page.getByTestId('alloc-totals')).toContainText('£45,000.00')
+  await page.getByRole('button', { name: 'Hand off to exit distribution' }).click()
+  await expect(page.getByText(/^Holdings \(4\)$/)).toBeVisible()
+  const totals = page.getByTestId('exit-totals')
+  await expect(totals).toContainText('£45,000.00') // amount invested
+  await expect(totals).toContainText('£26,700.00') // carry
+  await expect(totals).toContainText('£151,800.00') // to investors
+  await expect(totals).toContainText('£1,500.00') // exit costs
+  await expect(step(page, 'Return of capital')).toContainText('£45,000.00')
+  await expect(step(page, 'Preferred return (hurdle)')).toContainText('£21,119.76')
+  await expect(step(page, 'Lead catch-up')).toContainText('£5,279.94')
+  await expect(step(page, 'Carried interest split')).toContainText('£21,420.06')
+  await expect(page.getByTestId('exit-price')).toContainText('£1.50')
+  for (const [name, shares, gets] of [
+    ['Son Goku', '6666.666666', '£33,733.33'],
+    ['Yamcha', '10000.000000', '£50,600.00'],
+    ['Krillin', '3333.333333', '£16,866.67'],
+    ['Tien', '10000.000000', '£50,600.00'],
+  ]) {
+    await expect(page.locator(`[data-holder="${name}"]`)).toContainText(shares)
+    await expect(page.locator(`[data-holder="${name}"]`)).toContainText(gets)
+  }
+  await expect(page.locator('.check-list li.fail')).toHaveCount(0)
+  const dl = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export distribution CSV' }).click()
+  const d = await dl
+  expect(d.suggestedFilename()).toBe('distribution_GBP.csv')
+  expect(readFileSync((await d.path())!, 'utf8')).toContain('s01,Son Goku,10000.00,6666.666666,33733.33,')
+  expect(problems).toEqual([])
+})
+
+test('E2E-01b test deal N → allocation → hand off to exit → exit figures match Test Plan §3b', async ({ page }) => {
   const problems = watchConsole(page)
   await toExit(page)
   await expect(page.getByText(/^Holdings \(11\)$/)).toBeVisible() // James had no money and is not a holder
@@ -74,7 +111,7 @@ test('E2E-02b a changed share price marks the exit out of date; handing off agai
   expect(problems).toEqual([])
 })
 
-test('E2E-03 privacy through the tour and the exit: only static GETs, no bodies, no deal data in URLs', async ({ page, context }) => {
+test('E2E-03 privacy through the tour (Senzu) and the exit: only static GETs, no bodies, no deal data in URLs', async ({ page, context }) => {
   const problems = watchConsole(page)
   const requests: string[] = []
   const bad: string[] = []
@@ -110,7 +147,7 @@ test('E2E-03 privacy through the tour and the exit: only static GETs, no bodies,
   await page.reload()
   expect(requests.length).toBeGreaterThan(0)
   expect(bad).toEqual([])
-  for (const u of requests) for (const secret of ['Amelia', 'NW-0', '390000', 'Northwind', 'tour']) expect(decodeURIComponent(u)).not.toContain(secret)
+  for (const u of requests) for (const secret of ['Goku', 'Yamcha', 'BU-', '180000', 'Senzu', 'tour']) expect(decodeURIComponent(u)).not.toContain(secret)
   expect(problems).toEqual([])
 })
 

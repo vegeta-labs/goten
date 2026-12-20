@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 // PRD v0.8.8: R-X-01.3 (Load sample deal asks first) and R-REC-01.3 (an investor list import that would void something asks first).
-import { afterEach, describe, expect, it } from 'vitest'
+import { vi, afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { initialState, makeReducer, saveState, STORAGE_KEY, type Action, type AppState } from './state'
 import { deriveReconcile } from './derive'
 import { decide, reconcile } from './lib/reconcile'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()

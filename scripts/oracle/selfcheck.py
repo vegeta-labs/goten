@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-check the oracle against the hand calculations in docs/04_TEST_PLAN.md
-(§2.3 allocation, §2.4 waterfall, §3 sample deal, plus a few §2.2 reconcile rows;
+(§2.3 allocation, §2.4 waterfall, §3b test deal N (the pre-v0.9.2 sample), plus a few §2.2 reconcile rows;
 v0.8 §2.5: C-ALL-10 fee payer change and C-REC-7 withdrawal; v0.9 §2.6: decision J, TC-J-*).
 Usage: python3 scripts/oracle/selfcheck.py"""
 import os
@@ -122,7 +122,7 @@ eq("ALL invalid p>=100%", alloc([("A", 100, "none")], [{"id": "x", "kind": "perc
 eq("ALL invalid investor fixed", alloc([("A", 100, "none")], [{"id": "x", "kind": "fixed", "value": 10,
                                                               "payer": "investors"}]), {"ok": False})
 
-# ---------------------------------------------------------------- §3 sample: allocation
+# ---------------------------------------------------------------- §3b test deal N: allocation
 sample_alloc = [("amelia", 1000000, "SEIS"), ("ben", 500000, "EIS"), ("chloe", 2000000, "none"),
                 ("david", 200000, "SEIS"), ("elena", 1500000, "EIS"), ("farhan", 1000000, "EIS"),
                 ("grace", 2500000, "none"), ("hugo", 500000, "SEIS"), ("isla", 100000, "none"),
@@ -210,7 +210,7 @@ from oracle import hurdle_amount  # noqa: E402
 eq("REVIEW hurdle 1.21^0.5 exact", hurdle_amount(5, 2100, 50), 1)  # 5 * 0.1 = 0.5 -> 1
 eq("REVIEW hurdle 2.5y", hurdle_amount(10000000, 800, 250), 2121584)
 
-# ---------------------------------------------------------------- §3 sample: waterfall
+# ---------------------------------------------------------------- §3b test deal N: waterfall
 r = run({"kind": "waterfall", "holdings": holdings, "proceeds": 39000000, "exitCosts": 450000,
          "years100": 600, "carry": {"mode": "fixed", "k": 2000, "h": 800, "c": 10000}})
 eq("S-DIS", (r["returnOfCapital"], r["hurdlePaid"], r["catchUpTranche"], r["catchUpToLead"],
@@ -218,7 +218,7 @@ eq("S-DIS", (r["returnOfCapital"], r["hurdlePaid"], r["catchUpTranche"], r["catc
    (10039500, 5891925, 1472981, 1472981, 4229119, 5702100, 32847900))
 eq("S-DIS split sum", sum(r["distributions"].values()), 32847900)
 
-# ---------------------------------------------------------------- §3 sample: reconcile
+# ---------------------------------------------------------------- §3b test deal N: reconcile
 names = [("amelia", "Amelia Hart", 1000000), ("ben", "Ben Okafor", 500000), ("chloe", "Chloe Martin", 2000000),
          ("david", "David Kim", 250000), ("elena", "Elena Rossi", 1500000), ("farhan", "Farhan Malik", 1000000),
          ("grace", "Grace Liu", 2500000), ("hugo", "Hugo Bernard", 500000), ("isla", "Isla Campbell", 100000),
@@ -416,7 +416,7 @@ r = fpc([("A", 100000), ("B", 50000)], [F3I], "f", "company", minimum=97000)
 eq("ALL-44", (r["canApply"], r["investors"]["A"]["newCashDue"], r["investors"]["B"]["unchanged"],
               r["investors"]["B"]["newCashDue"], r["investors"]["B"]["difference"]), (True, 97000, True, 50000, 0))
 
-# sample deal (Test Plan §3): cash due list, platform 3% investors, legal £1,500 company, cap £150,000
+# test deal N (Test Plan §3b): cash due list, platform 3% investors, legal £1,500 company, cap £150,000
 sample_due = [(i, d) for i, _, d in names]
 SFEES = [{"id": "platform", "kind": "percent", "value": 300, "payer": "investors"},
          {"id": "legal", "kind": "fixed", "value": 150000, "payer": "company"}]
@@ -430,6 +430,49 @@ eq("ALL-35 totals", (r["canApply"], r["totals"]["cashDue"], r["totals"]["newCash
 eq("R-ALL-12.3 apply text numbers", (r["totals"]["topUpCount"], r["totals"]["topUpTotal"], r["totals"]["refundCount"],
                                      r["totals"]["refundTotal"]), (0, 0, 12, 372000))
 saved_T = {i: v["target"] for i, v in r["investors"].items()}
+# TC-ALL-53 (v0.9.2 R-ALL-12.3): refunds count only money actually paid back
+# (2) test deal N reviewed (§3b: net received after review), minimum £970, platform fee -> company
+recv53 = {"amelia": 1000000, "ben": 500000, "chloe": 2000000, "david": 200000, "elena": 1500000, "farhan": 1000000,
+          "grace": 2500000, "hugo": 1000000, "isla": 100000, "james": 0, "kavya": 750000, "lucas": 300000}
+
+
+def fpc_r(investors, fees, fee_id, new_payer, **kw):
+    case = {"kind": "feePayerChange", "feeBasis": kw.get("basis", "deducted"), "minimum": kw.get("minimum", 0),
+            "cap": kw.get("cap"), "priceMicros": kw.get("price", GBP1), "fees": list(fees), "feeId": fee_id,
+            "newPayer": new_payer, "investors": [{"id": i, "cashDue": d, "received": rv} for i, d, rv in investors]}
+    return run(case)
+
+
+def apply_text(t):
+    g = lambda m: "£{:,}.{:02d}".format(m // 100, m % 100)  # noqa: E731
+    return "Apply: %d top-ups totalling %s · %d refunds totalling %s" % (
+        t["topUpCount"], g(t["topUpTotal"]), t["refundCount"], g(t["refundTotal"]))
+
+
+r53 = fpc_r([(i, d, recv53[i]) for i, d in sample_due], SFEES, "platform", "company", minimum=97000, cap=15000000,
+            price=2413700)
+eq("ALL-53 (2) test deal N apply text", (r53["canApply"], apply_text(r53["totals"])),
+   (True, "Apply: 0 top-ups totalling £0.00 · 10 refunds totalling £3,045.00"))
+eq("ALL-53 (2) per investor N and difference unchanged", {i: v["newCashDue"] for i, v in r53["investors"].items()},
+   {i: d * 97 // 100 for i, d in sample_due})
+# no reconciliation data -> everyone paid in full -> the v0.9.1 count (12, £3,720)
+eq("ALL-53 no data = old count", (r["totals"]["refundCount"], r["totals"]["refundTotal"]), (12, 372000))
+# (3) already overpaid: R £1,100 > due £1,000 -> N £970: whole drop is a refund (£30)
+F3 = {"id": "f", "kind": "percent", "value": 300, "payer": "investors"}
+t = fpc_r([("A", 100000, 110000)], [F3], "f", "company")["totals"]
+eq("ALL-53 (3) overpaid: whole drop", (t["refundCount"], t["refundTotal"]), (1, 3000))
+# (4) partial, still short: R £500, due £1,000 -> £970: not counted
+t = fpc_r([("A", 100000, 50000)], [F3], "f", "company")["totals"]
+eq("ALL-53 (4) partial still short", (t["refundCount"], t["refundTotal"], t["difference"]), (0, 0, -3000))
+# (5) partial becomes overpaid: R £980, due £1,000 -> £970: counts R - N = £10
+t = fpc_r([("A", 100000, 98000)], [F3], "f", "company")["totals"]
+eq("ALL-53 (5) partial becomes overpaid", (t["refundCount"], t["refundTotal"]), (1, 1000))
+# R exactly the new due: no refund; nothing paid: no refund; top-ups unaffected by received
+t = fpc_r([("A", 100000, 97000), ("B", 100000, 0)], [F3], "f", "company")["totals"]
+eq("ALL-53 R = N and R = 0", (t["refundCount"], t["refundTotal"]), (0, 0))
+t = fpc_r([("A", 100000, 0)], [dict(F3, payer="company")], "f", "investors")["totals"]
+eq("ALL-53 top-up independent of received", (t["topUpCount"], t["topUpTotal"], t["refundCount"]), (1, 3093, 0))
+
 saved_N = {i: v["newCashDue"] for i, v in r["investors"].items()}
 
 r = fpc(sample_due, SFEES, "platform", "company", minimum=100000, cap=8000000, price=2413700)
@@ -947,7 +990,202 @@ for k in range(1000):
         bad01.append(k)
 check("J-01 random 1,000: v0.9 path equals v0.8 fields", not bad01, repr(bad01[:5]))
 
-print("v0.9 decision J: %d passed, %d failed" % (PASSED - OLD_PASSED, len(FAILED) - OLD_FAILED))
+# ================================================================ §3 Senzu sample (v0.9.2, TC-S-01..07)
+# The built-in sample "Senzu Labs round" (test plan §3) and its what-ifs W1-W9 (§3.1), computed by
+# scripts/oracle/senzu.py with the engines above; every figure §3 / §3.1 states is checked here.
+J_PASSED, J_FAILED = PASSED, len(FAILED)
+import json  # noqa: E402
+import senzu  # noqa: E402
+
+SZ = senzu.build()
+M = SZ["main"]
+P = 100  # £1.00 in pence
+
+
+def ainv(a, i, *keys):
+    return tuple(a["investors"][i][k] for k in keys)
+
+
+# TC-S-01 reconciliation before review
+rb = M["reconcileBeforeReview"]
+eq("S3 before: line statuses", {k: v["status"] for k, v in rb["lines"].items()},
+   {"b01": "auto", "b02": "unmatched", "b03": "suggested", "b04": "unmatched", "b05": "auto", "b06": "auto",
+    "b07": "skipped", "b08": "future"})
+eq("S3 before: auto lines go to", {k: rb["lines"][k]["assignedTo"] for k in ("b01", "b05", "b06")},
+   {"b01": "s04", "b05": "s03", "b06": "s02"})
+eq("S3 before: b03 suggestion", rb["lines"]["b03"]["candidates"], [{"id": "s01", "score": 0.55}])
+eq("S3 before: aged", rb["aged"], ["b02"])
+eq("S3 before: totals", (rb["totals"]["inScopeCount"], rb["totals"]["inScope"], rb["totals"]["auto"],
+                         rb["totals"]["suggested"], rb["totals"]["unmatched"], rb["totals"]["notBooked"],
+                         rb["totals"]["cashDueTotal"]),
+   (6, 52240 * P, 35700 * P, 10200 * P, 6340 * P, 16540 * P, 56100 * P))
+eq("S3 before: investor statuses", {k: (v["status"], v["difference"]) for k, v in rb["investors"].items()},
+   {"s01": ("outstanding", -10200 * P), "s02": ("partial", -10200 * P), "s03": ("paid", 0), "s04": ("paid", 0)})
+
+# TC-S-02 after review (b03 -> Son Goku; b02, b04 not part of this deal)
+ra = M["reconcile"]
+eq("S3 after: totals", (ra["totals"]["inScope"], ra["totals"]["booked"], ra["totals"]["notBooked"]),
+   (52240 * P, 45900 * P, 6340 * P))
+eq("S3 after: no reminders", (ra["aged"], ra["totals"]["suggested"], ra["totals"]["unmatched"]), ([], 0, 0))
+eq("S3 after: line statuses", {k: (v["status"], v["assignedTo"]) for k, v in ra["lines"].items()},
+   {"b01": ("auto", "s04"), "b02": ("rejected", None), "b03": ("confirmed", "s01"), "b04": ("rejected", None),
+    "b05": ("auto", "s03"), "b06": ("auto", "s02"), "b07": ("skipped", None), "b08": ("future", None)})
+eq("S3 after: chase only Yamcha", ra["chase"], [{"id": "s02", "outstanding": 10200 * P}])
+eq("S3 after: Yamcha due / received", (ra["investors"]["s02"]["cashDue"], ra["investors"]["s02"]["received"]),
+   (25500 * P, 15300 * P))
+eq("S3 after: hand-off, no refunds", (ra["handoff"], ra["refunds"]),
+   ({"s01": 10200 * P, "s02": 15300 * P, "s03": 5100 * P, "s04": 15300 * P}, []))
+
+# TC-S-03 allocation
+al = M["allocation"]
+eq("S3 alloc: totals", tuple(al["totals"][k] for k in ("received", "participants", "totalInvested", "investorFees",
+                                                       "refunds", "companyFees", "platformFee", "platformFeePayer",
+                                                       "leadInvoice", "wire")),
+   (45900 * P, 4, 45000 * P, 900 * P, 0, 0, 2250 * P, "lead", 2250 * P, 45000 * P))
+eq("S3 alloc: blockers", al["blockers"], [])
+K6 = ("invested", "fee", "refund", "microShares", "platformFeeShare")
+eq("S3 alloc: Son Goku", ainv(al, "s01", *K6), (10000 * P, 200 * P, 0, 6666666666, 0))
+eq("S3 alloc: Yamcha", ainv(al, "s02", *K6), (15000 * P, 300 * P, 0, 10000000000, 0))
+eq("S3 alloc: Krillin", ainv(al, "s03", *K6), (5000 * P, 100 * P, 0, 3333333333, 0))
+eq("S3 alloc: Tien", ainv(al, "s04", *K6), (15000 * P, 300 * P, 0, 10000000000, 0))
+for i, rcv in M["reconcile"]["handoff"].items():  # on top: I = R / 1.02, fee = R - I
+    v = al["investors"][i]
+    check("S3 alloc %s I = R / 1.02" % i, v["invested"] * 102 == rcv * 100 and v["fee"] == rcv - v["invested"])
+eq("S3 alloc: claimable shares / amount", {i: ainv(al, i, "claimableShares", "claimableAmount") for i in senzu.IDS},
+   {"s01": (6666, 999900), "s02": (10000, 15000 * P), "s03": (3333, 499950), "s04": (10000, 15000 * P)})
+
+# TC-S-04 exit
+ex = M["exit"]
+eq("S3 exit: steps", tuple(ex["steps"][k] for k in ("distributable", "returnOfCapital", "profit", "hurdlePaid",
+                                                    "catchUpTranche", "catchUpToLead", "residual",
+                                                    "residualToInvestors", "residualToLead", "carry",
+                                                    "investorsTotal")),
+   (178500 * P, 45000 * P, 133500 * P, 2111976, 527994, 527994, 10710030, 8568024, 2142006, 26700 * P, 151800 * P))
+eq("S3 exit: distributions", {i: v["distribution"] for i, v in ex["investors"].items()},
+   {"s01": 3373333, "s02": 5060000, "s03": 1686667, "s04": 5060000})
+eq("S3 exit: carry = 20% of profit", ex["steps"]["carry"] * 5, ex["steps"]["profit"])
+
+# TC-S-07 own terms onTop 2% and carry 20% for everyone -> identical (fee shown as own fee; deal Lead fee total 0)
+s7 = SZ["_s07"]
+eq("S3 S-07 allocation per investor", s7["allocation"]["investors"], al["investors"])
+eq("S3 S-07 allocation totals (but feeTotals)", {k: v for k, v in s7["allocation"]["totals"].items() if k != "feeTotals"},
+   {k: v for k, v in al["totals"].items() if k != "feeTotals"})
+eq("S3 S-07 blockers", s7["allocation"]["blockers"], al["blockers"])
+eq("S3 S-07 exit", s7["exit"], ex)
+
+# §3.1 what-ifs
+W = SZ["whatIf"]
+w1 = W["W1"]
+eq("S3 W1 reconcile", (w1["reconcile"]["totals"]["inScope"], w1["reconcile"]["totals"]["booked"],
+                       w1["reconcile"]["investors"]["s03"]["status"], w1["reconcile"]["investors"]["s03"]["difference"],
+                       w1["reconcile"]["refunds"], w1["reconcile"]["handoff"]["s03"]),
+   (57340 * P, 51000 * P, "overpaid", 5100 * P, [{"id": "s03", "amount": 5100 * P, "reason": "overpayment"}], 5100 * P))
+eq("S3 W1 allocation same as main", w1["allocation"], al)
+
+w2 = W["W2"]
+eq("S3 W2 refund", w2["reconcile"]["refunds"], [{"id": "s03", "amount": 5100 * P, "reason": "withdrawn"}])
+eq("S3 W2 Krillin not handed off", "s03" in w2["reconcile"]["handoff"], False)
+eq("S3 W2 allocation", tuple(w2["allocation"]["totals"][k] for k in ("participants", "totalInvested", "investorFees",
+                                                                      "platformFee", "wire")) + (w2["allocation"]["blockers"],),
+   (3, 40000 * P, 800 * P, 2000 * P, 40000 * P, []))
+
+a3 = W["W3"]["allocation"]
+K3 = ("invested", "fee", "refund", "microShares")
+eq("S3 W3 Son Goku", ainv(a3, "s01", *K3), (666667, 13333, 340000, 4444446666))
+eq("S3 W3 Yamcha", ainv(a3, "s02", *K3), (1000000, 20000, 510000, 6666666666))
+eq("S3 W3 Krillin", ainv(a3, "s03", *K3), (333333, 6667, 170000, 2222220000))
+eq("S3 W3 Tien", ainv(a3, "s04", *K3), (1000000, 20000, 510000, 6666666666))
+eq("S3 W3 totals", tuple(a3["totals"][k] for k in ("totalInvested", "investorFees", "refunds", "platformFee",
+                                                   "leadInvoice", "wire")) + (a3["blockers"],),
+   (30000 * P, 600 * P, 15300 * P, 1500 * P, 1500 * P, 30000 * P, []))
+
+a4 = W["W4"]["allocation"]
+eq("S3 W4 Son Goku SEIS", ainv(a4, "s01", "microShares", "claimableShares", "claimableAmount", "unclaimableAmount"),
+   (6666666666, 6666, 9999 * P, 1 * P))
+
+w5 = W["W5"]
+f5 = w5["feePayerChange"]
+eq("S3 W5 preview", {i: (v["cashDue"], v["newCashDue"], v["difference"]) for i, v in f5["investors"].items()},
+   {"s01": (10200 * P, 10000 * P, -200 * P), "s02": (25500 * P, 25000 * P, -500 * P),
+    "s03": (5100 * P, 5000 * P, -100 * P), "s04": (15300 * P, 15000 * P, -300 * P)})
+eq("S3 W5 apply text", f5["applySummary"], "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00")
+# TC-ALL-53 ① (v0.9.2 R-ALL-12.3): refunds on the reviewed net received; Yamcha's -£500 is not a refund
+eq("ALL-53 (1) Senzu totals", tuple(f5["totals"][k] for k in ("topUpCount", "topUpTotal", "refundCount",
+                                                              "refundTotal", "difference")),
+   (0, 0, 3, 600 * P, -1100 * P))
+eq("S3 W5 fee before / after", (f5["feeBefore"], f5["feeAfter"], f5["blockers"]), (1100 * P, 1100 * P, []))
+eq("S3 W5 refunds after apply", w5["reconcile"]["refunds"],
+   [{"id": "s01", "amount": 200 * P, "reason": "overpayment"}, {"id": "s03", "amount": 100 * P, "reason": "overpayment"},
+    {"id": "s04", "amount": 300 * P, "reason": "overpayment"}])
+eq("S3 W5 Yamcha still short", w5["reconcile"]["chase"], [{"id": "s02", "outstanding": 9700 * P}])
+a5 = w5["allocation"]
+eq("S3 W5 re-handed-off invested / fee",
+   {i: ainv(a5, i, "received", "invested", "fee", "refund") for i in senzu.IDS},
+   {"s01": (10000 * P, 10000 * P, 0, 0), "s02": (15300 * P, 15300 * P, 0, 0), "s03": (5000 * P, 5000 * P, 0, 0),
+    "s04": (15000 * P, 15000 * P, 0, 0)})
+eq("S3 W5 totals", tuple(a5["totals"][k] for k in ("totalInvested", "companyFees", "platformFee", "leadInvoice",
+                                                   "wire")) + (a5["blockers"],),
+   (45300 * P, 906 * P, 2265 * P, 2265 * P, 44394 * P, []))
+
+e6 = W["W6"]["exit"]
+eq("S3 W6 tiers", [(t["profit"], t["carry"]) for t in e6["tiers"]],
+   [(45000 * P, 4500 * P), (45000 * P, 9000 * P), (43500 * P, 10875 * P)])
+eq("S3 W6 carry / investors", (e6["steps"]["carry"], e6["steps"]["investorsTotal"]), (24375 * P, 154125 * P))
+eq("S3 W6 distributions", {i: (v["distribution"], v["multiple100"]) for i, v in e6["investors"].items()},
+   {"s01": (34250 * P, 343), "s02": (51375 * P, 343), "s03": (17125 * P, 343), "s04": (51375 * P, 343)})
+
+e7 = W["W7"]["exit"]
+eq("S3 W7 no profit / carry", (e7["steps"]["profit"], e7["steps"]["carry"], e7["steps"]["investorsTotal"]),
+   (0, 0, 28500 * P))
+eq("S3 W7 distributions", {i: (v["distribution"], v["multiple100"]) for i, v in e7["investors"].items()},
+   {"s01": (633333, 63), "s02": (950000, 63), "s03": (316667, 63), "s04": (950000, 63)})
+
+w8 = W["W8"]
+e8 = w8["exit"]
+eq("S3 W8 first distribution steps", tuple(e8["steps"][k] for k in ("distributable", "returnOfCapital", "hurdlePaid",
+                                                                    "catchUpToLead", "residual",
+                                                                    "residualToInvestors", "residualToLead",
+                                                                    "carry", "investorsTotal")),
+   (160500 * P, 45000 * P, 2111976, 527994, 8910030, 7128024, 1782006, 23100 * P, 137400 * P))
+eq("S3 W8 first distributions", {i: (v["distribution"], v["multiple100"]) for i, v in e8["investors"].items()},
+   {"s01": (3053333, 305), "s02": (45800 * P, 305), "s03": (1526667, 305), "s04": (45800 * P, 305)})
+x8 = w8["escrowRelease"]
+eq("S3 W8 escrow release", (x8["carry"] + x8["investorsTotal"], x8["carry"], x8["investorsTotal"],
+                            {i: v["distribution"] for i, v in x8["investors"].items()}),
+   (18000 * P, 3600 * P, 14400 * P, {"s01": 3200 * P, "s02": 4800 * P, "s03": 1600 * P, "s04": 4800 * P}))
+eq("S3 W8 two distributions = main", (e8["steps"]["carry"] + x8["carry"], e8["steps"]["investorsTotal"] + x8["investorsTotal"],
+                                      {i: e8["investors"][i]["distribution"] + x8["investors"][i]["distribution"]
+                                       for i in senzu.IDS}),
+   (26700 * P, 151800 * P, {i: v["distribution"] for i, v in ex["investors"].items()}))
+
+w9 = W["W9"]
+r9b = w9["reconcileBeforeReview"]
+eq("S3 W9 before: b03 suggestion", (r9b["lines"]["b03"]["status"], r9b["lines"]["b03"]["candidates"]),
+   ("suggested", [{"id": "s01", "score": 0.55}]))
+r9 = w9["reconcile"]
+eq("S3 W9 after: totals", (r9["totals"]["inScope"], r9["totals"]["booked"], r9["totals"]["notBooked"],
+                           r9["totals"]["cashDueTotal"]), (52040 * P, 45700 * P, 6340 * P, 55900 * P))
+eq("S3 W9 after: Son Goku paid", (r9["investors"]["s01"]["status"], r9["investors"]["s01"]["difference"]), ("paid", 0))
+eq("S3 W9 hand-off, no refunds", (r9["handoff"], r9["refunds"]),
+   ({"s01": 10000 * P, "s02": 15300 * P, "s03": 5100 * P, "s04": 15300 * P}, []))
+a9 = w9["allocation"]
+eq("S3 W9 Son Goku", ainv(a9, "s01", "invested", "fee", "microShares"), (10000 * P, 0, 6666666666))
+eq("S3 W9 others' fees", {i: a9["investors"][i]["fee"] for i in ("s02", "s03", "s04")},
+   {"s02": 300 * P, "s03": 100 * P, "s04": 300 * P})
+eq("S3 W9 totals", tuple(a9["totals"][k] for k in ("investorFees", "totalInvested", "platformFee", "platformFeePayer",
+                                                   "wire")) + (a9["blockers"],),
+   (700 * P, 45000 * P, 2250 * P, "lead", 45000 * P, []))
+e9 = w9["exit"]
+eq("S3 W9 exit", (e9["steps"]["carry"], e9["investors"]["s01"]["distribution"]), (26700 * P, 3373333))
+eq("S3 W9 exit same as main", e9, ex)
+
+# TC-S-05 / S-06: the frozen file equals the oracle's results
+with open(senzu.EXPECTED_PATH, encoding="utf-8") as fh:
+    eq("S3 senzu_expected.json up to date", json.load(fh), json.loads(json.dumps(senzu.expected_file())))
+
+print("§3 Senzu sample: %d passed, %d failed" % (PASSED - J_PASSED, len(FAILED) - J_FAILED))
+
+print("v0.9 decision J: %d passed, %d failed" % (J_PASSED - OLD_PASSED, J_FAILED - OLD_FAILED))
 print("existing (v0.8 and earlier): %d passed, %d failed" % (OLD_PASSED, OLD_FAILED))
 
 print("selfcheck: %d passed, %d failed" % (PASSED, len(FAILED)))

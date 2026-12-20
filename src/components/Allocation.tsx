@@ -507,7 +507,9 @@ function AllocResult({ r, m }: { r: AllocationResult; m: (x: number | null) => s
                 <td>{x.scheme}</td>
                 <td className="num">{m(x.received)}</td>
                 <td className="num">{m(x.invested)}</td>
-                <td className="num">{x.participating && x.microShares !== null ? formatMicroShares(x.microShares) : '—'}</td>
+                <td className="num" data-tour={`shares-${x.id}`}>
+                  {x.participating && x.microShares !== null ? formatMicroShares(x.microShares) : '—'}
+                </td>
                 {investorFees.map((f) => (
                   <td key={f.id} className="num">
                     {m(x.fees[f.id] ?? 0)}

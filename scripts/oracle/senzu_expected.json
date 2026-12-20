@@ -1,0 +1,1545 @@
+{
+ "about": "Independent oracle results (scripts/oracle/senzu.py, from the PRD (English snapshot docs/en/01_PRD.md) and docs/04_TEST_PLAN.md §3/§3.1) for the Senzu Labs round sample. Money = integer pence; rates = basis points; multiple100 = multiple in hundredths (C-DIS-7, half up); microShares = shares x 1e6 (floored); candidate score = SCHEMA reconcile score. Investor ids: s01 Son Goku, s02 Yamcha, s03 Krillin, s04 Tien. main.reconcileBeforeReview / main.reconcile (after review: b03 -> s01, b02 and b04 not part of this deal): lines.<id> = {status, assignedTo, candidates[{id, score}]}; investors.<id> = {received (booked), cashDue (effective cash due), difference (received - cashDue), status}; totals = {inScope (sum of lines not skipped/future), inScopeCount, booked, notBooked (inScope - booked), auto / suggested / unmatched / rejected (sums of in-scope lines with that status), cashDueTotal}; aged = ids flagged long-unmatched; chase = [{id, outstanding}]; refunds = [{id, amount, reason}]; handoff.<id> = amount carried into allocation (min(received, cash due); withdrawn absent). allocation.investors.<id> = {participating, received (amount handed off = R), target (T, before platform fee), invested (I), fee (investor cash fee: Lead fee or own fee), platformFeeShare (S, 0 unless investors pay the platform fee), refund, microShares, claimableShares, claimableAmount, unclaimableAmount (I - claimableAmount)}; allocation.totals = {received, participants, totalInvested, investorFees, refunds, companyFees (company-paid fees incl. company-paid platform fee), leadInvoice (lead-paid fees incl. platform fee), wire (to company = totalInvested - companyFees), platformFee, platformFeeBase (B), platformFeePayer, feeTotals.<fee id>}; allocation.blockers. exit.steps = {distributable (D = proceeds - exit costs), exitCosts, returnOfCapital, profit, hurdlePaid, catchUpTranche, catchUpToLead, residual (profit after hurdle and catch-up tranche), residualToLead, residualToInvestors, carry (total to lead), investorsTotal}; exit.investors.<id> = {capital, distribution, gain (distribution - capital), multiple100}; exit.tiers (W6 only) = [{upTo100 (multiple ceiling in hundredths, null = none), rate, profit (profit in that tier), carry}]. whatIf.W1..W7: each from the reviewed sample with one change (see .change); W5.feePayerChange = C-ALL-10 preview per investor {cashDue (current), target (T_i), newCashDue (N_i), difference (N_i - cashDue)}, totals (v0.9.2: refunds counted on the reviewed net received, R-ALL-12.3), feeBefore / feeAfter (Lead fee total in step 1 / step 3), applySummary (R-ALL-12.3 button text); W5.reconcile and W5.allocation are after applying and re-handing off.",
+ "main": {
+  "allocation": {
+   "blockers": [],
+   "investors": {
+    "s01": {
+     "claimableAmount": 999900,
+     "claimableShares": 6666,
+     "fee": 20000,
+     "invested": 1000000,
+     "microShares": 6666666666,
+     "participating": true,
+     "platformFeeShare": 0,
+     "received": 1020000,
+     "refund": 0,
+     "target": 1000000,
+     "unclaimableAmount": 100
+    },
+    "s02": {
+     "claimableAmount": 1500000,
+     "claimableShares": 10000,
+     "fee": 30000,
+     "invested": 1500000,
+     "microShares": 10000000000,
+     "participating": true,
+     "platformFeeShare": 0,
+     "received": 1530000,
+     "refund": 0,
+     "target": 1500000,
+     "unclaimableAmount": 0
+    },
+    "s03": {
+     "claimableAmount": 499950,
+     "claimableShares": 3333,
+     "fee": 10000,
+     "invested": 500000,
+     "microShares": 3333333333,
+     "participating": true,
+     "platformFeeShare": 0,
+     "received": 510000,
+     "refund": 0,
+     "target": 500000,
+     "unclaimableAmount": 50
+    },
+    "s04": {
+     "claimableAmount": 1500000,
+     "claimableShares": 10000,
+     "fee": 30000,
+     "invested": 1500000,
+     "microShares": 10000000000,
+     "participating": true,
+     "platformFeeShare": 0,
+     "received": 1530000,
+     "refund": 0,
+     "target": 1500000,
+     "unclaimableAmount": 0
+    }
+   },
+   "totals": {
+    "companyFees": 0,
+    "feeTotals": {
+     "lead": 90000
+    },
+    "investorFees": 90000,
+    "leadInvoice": 225000,
+    "participants": 4,
+    "platformFee": 225000,
+    "platformFeeBase": 4500000,
+    "platformFeePayer": "lead",
+    "received": 4590000,
+    "refunds": 0,
+    "totalInvested": 4500000,
+    "wire": 4500000
+   }
+  },
+  "exit": {
+   "blockers": [],
+   "investors": {
+    "s01": {
+     "capital": 1000000,
+     "distribution": 3373333,
+     "gain": 2373333,
+     "multiple100": 337
+    },
+    "s02": {
+     "capital": 1500000,
+     "distribution": 5060000,
+     "gain": 3560000,
+     "multiple100": 337
+    },
+    "s03": {
+     "capital": 500000,
+     "distribution": 1686667,
+     "gain": 1186667,
+     "multiple100": 337
+    },
+    "s04": {
+     "capital": 1500000,
+     "distribution": 5060000,
+     "gain": 3560000,
+     "multiple100": 337
+    }
+   },
+   "steps": {
+    "carry": 2670000,
+    "catchUpToLead": 527994,
+    "catchUpTranche": 527994,
+    "distributable": 17850000,
+    "exitCosts": 150000,
+    "hurdlePaid": 2111976,
+    "investorsTotal": 15180000,
+    "profit": 13350000,
+    "residual": 10710030,
+    "residualToInvestors": 8568024,
+    "residualToLead": 2142006,
+    "returnOfCapital": 4500000
+   }
+  },
+  "reconcile": {
+   "aged": [],
+   "chase": [
+    {
+     "id": "s02",
+     "outstanding": 1020000
+    }
+   ],
+   "handoff": {
+    "s01": 1020000,
+    "s02": 1530000,
+    "s03": 510000,
+    "s04": 1530000
+   },
+   "investors": {
+    "s01": {
+     "cashDue": 1020000,
+     "difference": 0,
+     "received": 1020000,
+     "status": "paid"
+    },
+    "s02": {
+     "cashDue": 2550000,
+     "difference": -1020000,
+     "received": 1530000,
+     "status": "partial"
+    },
+    "s03": {
+     "cashDue": 510000,
+     "difference": 0,
+     "received": 510000,
+     "status": "paid"
+    },
+    "s04": {
+     "cashDue": 1530000,
+     "difference": 0,
+     "received": 1530000,
+     "status": "paid"
+    }
+   },
+   "lines": {
+    "b01": {
+     "assignedTo": "s04",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b02": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "rejected"
+    },
+    "b03": {
+     "assignedTo": "s01",
+     "candidates": [],
+     "status": "confirmed"
+    },
+    "b04": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "rejected"
+    },
+    "b05": {
+     "assignedTo": "s03",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b06": {
+     "assignedTo": "s02",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b07": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "skipped"
+    },
+    "b08": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "future"
+    }
+   },
+   "refunds": [],
+   "totals": {
+    "auto": 3570000,
+    "booked": 4590000,
+    "cashDueTotal": 5610000,
+    "inScope": 5224000,
+    "inScopeCount": 6,
+    "notBooked": 634000,
+    "rejected": 634000,
+    "suggested": 0,
+    "unmatched": 0
+   }
+  },
+  "reconcileBeforeReview": {
+   "aged": [
+    "b02"
+   ],
+   "chase": [
+    {
+     "id": "s01",
+     "outstanding": 1020000
+    },
+    {
+     "id": "s02",
+     "outstanding": 1020000
+    }
+   ],
+   "handoff": {
+    "s01": 0,
+    "s02": 1530000,
+    "s03": 510000,
+    "s04": 1530000
+   },
+   "investors": {
+    "s01": {
+     "cashDue": 1020000,
+     "difference": -1020000,
+     "received": 0,
+     "status": "outstanding"
+    },
+    "s02": {
+     "cashDue": 2550000,
+     "difference": -1020000,
+     "received": 1530000,
+     "status": "partial"
+    },
+    "s03": {
+     "cashDue": 510000,
+     "difference": 0,
+     "received": 510000,
+     "status": "paid"
+    },
+    "s04": {
+     "cashDue": 1530000,
+     "difference": 0,
+     "received": 1530000,
+     "status": "paid"
+    }
+   },
+   "lines": {
+    "b01": {
+     "assignedTo": "s04",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b02": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "unmatched"
+    },
+    "b03": {
+     "assignedTo": null,
+     "candidates": [
+      {
+       "id": "s01",
+       "score": 0.55
+      }
+     ],
+     "status": "suggested"
+    },
+    "b04": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "unmatched"
+    },
+    "b05": {
+     "assignedTo": "s03",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b06": {
+     "assignedTo": "s02",
+     "candidates": [],
+     "status": "auto"
+    },
+    "b07": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "skipped"
+    },
+    "b08": {
+     "assignedTo": null,
+     "candidates": [],
+     "status": "future"
+    }
+   },
+   "refunds": [],
+   "totals": {
+    "auto": 3570000,
+    "booked": 3570000,
+    "cashDueTotal": 5610000,
+    "inScope": 5224000,
+    "inScopeCount": 6,
+    "notBooked": 1654000,
+    "rejected": 0,
+    "suggested": 1020000,
+    "unmatched": 634000
+   }
+  }
+ },
+ "whatIf": {
+  "W1": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 20000,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1020000,
+      "refund": 0,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s02": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     },
+     "s03": {
+      "claimableAmount": 499950,
+      "claimableShares": 3333,
+      "fee": 10000,
+      "invested": 500000,
+      "microShares": 3333333333,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 510000,
+      "refund": 0,
+      "target": 500000,
+      "unclaimableAmount": 50
+     },
+     "s04": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     }
+    },
+    "totals": {
+     "companyFees": 0,
+     "feeTotals": {
+      "lead": 90000
+     },
+     "investorFees": 90000,
+     "leadInvoice": 225000,
+     "participants": 4,
+     "platformFee": 225000,
+     "platformFeeBase": 4500000,
+     "platformFeePayer": "lead",
+     "received": 4590000,
+     "refunds": 0,
+     "totalInvested": 4500000,
+     "wire": 4500000
+    }
+   },
+   "change": "add bank line b09 2026-11-11 £5,100 KRILLIN BU-V68WUZ",
+   "reconcile": {
+    "aged": [],
+    "chase": [
+     {
+      "id": "s02",
+      "outstanding": 1020000
+     }
+    ],
+    "handoff": {
+     "s01": 1020000,
+     "s02": 1530000,
+     "s03": 510000,
+     "s04": 1530000
+    },
+    "investors": {
+     "s01": {
+      "cashDue": 1020000,
+      "difference": 0,
+      "received": 1020000,
+      "status": "paid"
+     },
+     "s02": {
+      "cashDue": 2550000,
+      "difference": -1020000,
+      "received": 1530000,
+      "status": "partial"
+     },
+     "s03": {
+      "cashDue": 510000,
+      "difference": 510000,
+      "received": 1020000,
+      "status": "overpaid"
+     },
+     "s04": {
+      "cashDue": 1530000,
+      "difference": 0,
+      "received": 1530000,
+      "status": "paid"
+     }
+    },
+    "lines": {
+     "b01": {
+      "assignedTo": "s04",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b02": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b03": {
+      "assignedTo": "s01",
+      "candidates": [],
+      "status": "confirmed"
+     },
+     "b04": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b05": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b06": {
+      "assignedTo": "s02",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b07": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "skipped"
+     },
+     "b08": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "future"
+     },
+     "b09": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     }
+    },
+    "refunds": [
+     {
+      "amount": 510000,
+      "id": "s03",
+      "reason": "overpayment"
+     }
+    ],
+    "totals": {
+     "auto": 4080000,
+     "booked": 5100000,
+     "cashDueTotal": 5610000,
+     "inScope": 5734000,
+     "inScopeCount": 7,
+     "notBooked": 634000,
+     "rejected": 634000,
+     "suggested": 0,
+     "unmatched": 0
+    }
+   }
+  },
+  "W2": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 20000,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1020000,
+      "refund": 0,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s02": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     },
+     "s04": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     }
+    },
+    "totals": {
+     "companyFees": 0,
+     "feeTotals": {
+      "lead": 80000
+     },
+     "investorFees": 80000,
+     "leadInvoice": 200000,
+     "participants": 3,
+     "platformFee": 200000,
+     "platformFeeBase": 4000000,
+     "platformFeePayer": "lead",
+     "received": 4080000,
+     "refunds": 0,
+     "totalInvested": 4000000,
+     "wire": 4000000
+    }
+   },
+   "change": "Krillin (s03) marked withdrawn",
+   "reconcile": {
+    "aged": [],
+    "chase": [
+     {
+      "id": "s02",
+      "outstanding": 1020000
+     }
+    ],
+    "handoff": {
+     "s01": 1020000,
+     "s02": 1530000,
+     "s04": 1530000
+    },
+    "investors": {
+     "s01": {
+      "cashDue": 1020000,
+      "difference": 0,
+      "received": 1020000,
+      "status": "paid"
+     },
+     "s02": {
+      "cashDue": 2550000,
+      "difference": -1020000,
+      "received": 1530000,
+      "status": "partial"
+     },
+     "s03": {
+      "cashDue": 510000,
+      "difference": 0,
+      "received": 510000,
+      "status": "withdrawn"
+     },
+     "s04": {
+      "cashDue": 1530000,
+      "difference": 0,
+      "received": 1530000,
+      "status": "paid"
+     }
+    },
+    "lines": {
+     "b01": {
+      "assignedTo": "s04",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b02": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b03": {
+      "assignedTo": "s01",
+      "candidates": [],
+      "status": "confirmed"
+     },
+     "b04": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b05": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b06": {
+      "assignedTo": "s02",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b07": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "skipped"
+     },
+     "b08": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "future"
+     }
+    },
+    "refunds": [
+     {
+      "amount": 510000,
+      "id": "s03",
+      "reason": "withdrawn"
+     }
+    ],
+    "totals": {
+     "auto": 3570000,
+     "booked": 4590000,
+     "cashDueTotal": 5610000,
+     "inScope": 5224000,
+     "inScopeCount": 6,
+     "notBooked": 634000,
+     "rejected": 634000,
+     "suggested": 0,
+     "unmatched": 0
+    }
+   }
+  },
+  "W3": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 666600,
+      "claimableShares": 4444,
+      "fee": 13333,
+      "invested": 666667,
+      "microShares": 4444446666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1020000,
+      "refund": 340000,
+      "target": 666667,
+      "unclaimableAmount": 67
+     },
+     "s02": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 20000,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 510000,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s03": {
+      "claimableAmount": 333300,
+      "claimableShares": 2222,
+      "fee": 6667,
+      "invested": 333333,
+      "microShares": 2222220000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 510000,
+      "refund": 170000,
+      "target": 333333,
+      "unclaimableAmount": 33
+     },
+     "s04": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 20000,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 510000,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     }
+    },
+    "totals": {
+     "companyFees": 0,
+     "feeTotals": {
+      "lead": 60000
+     },
+     "investorFees": 60000,
+     "leadInvoice": 150000,
+     "participants": 4,
+     "platformFee": 150000,
+     "platformFeeBase": 3000000,
+     "platformFeePayer": "lead",
+     "received": 4590000,
+     "refunds": 1530000,
+     "totalInvested": 3000000,
+     "wire": 3000000
+    }
+   },
+   "change": "allocation cap £30,000"
+  },
+  "W4": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 20000,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1020000,
+      "refund": 0,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s02": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     },
+     "s03": {
+      "claimableAmount": 499950,
+      "claimableShares": 3333,
+      "fee": 10000,
+      "invested": 500000,
+      "microShares": 3333333333,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 510000,
+      "refund": 0,
+      "target": 500000,
+      "unclaimableAmount": 50
+     },
+     "s04": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     }
+    },
+    "totals": {
+     "companyFees": 0,
+     "feeTotals": {
+      "lead": 90000
+     },
+     "investorFees": 90000,
+     "leadInvoice": 225000,
+     "participants": 4,
+     "platformFee": 225000,
+     "platformFeeBase": 4500000,
+     "platformFeePayer": "lead",
+     "received": 4590000,
+     "refunds": 0,
+     "totalInvested": 4500000,
+     "wire": 4500000
+    }
+   },
+   "change": "Son Goku (s01) scheme SEIS"
+  },
+  "W5": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 0,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1000000,
+      "refund": 0,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s02": {
+      "claimableAmount": 1530000,
+      "claimableShares": 10200,
+      "fee": 0,
+      "invested": 1530000,
+      "microShares": 10200000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1530000,
+      "unclaimableAmount": 0
+     },
+     "s03": {
+      "claimableAmount": 499950,
+      "claimableShares": 3333,
+      "fee": 0,
+      "invested": 500000,
+      "microShares": 3333333333,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 500000,
+      "refund": 0,
+      "target": 500000,
+      "unclaimableAmount": 50
+     },
+     "s04": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 0,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1500000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     }
+    },
+    "totals": {
+     "companyFees": 90600,
+     "feeTotals": {
+      "lead": 90600
+     },
+     "investorFees": 0,
+     "leadInvoice": 226500,
+     "participants": 4,
+     "platformFee": 226500,
+     "platformFeeBase": 4530000,
+     "platformFeePayer": "lead",
+     "received": 4530000,
+     "refunds": 0,
+     "totalInvested": 4530000,
+     "wire": 4439400
+    }
+   },
+   "change": "Change who pays a fee: Lead fee -> company (consent ticked), applied, re-handed off",
+   "feePayerChange": {
+    "applySummary": "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00",
+    "blockers": [],
+    "feeAfter": 110000,
+    "feeBefore": 110000,
+    "investors": {
+     "s01": {
+      "cashDue": 1020000,
+      "difference": -20000,
+      "newCashDue": 1000000,
+      "target": 1000000
+     },
+     "s02": {
+      "cashDue": 2550000,
+      "difference": -50000,
+      "newCashDue": 2500000,
+      "target": 2500000
+     },
+     "s03": {
+      "cashDue": 510000,
+      "difference": -10000,
+      "newCashDue": 500000,
+      "target": 500000
+     },
+     "s04": {
+      "cashDue": 1530000,
+      "difference": -30000,
+      "newCashDue": 1500000,
+      "target": 1500000
+     }
+    },
+    "totals": {
+     "cashDue": 5610000,
+     "difference": -110000,
+     "newCashDue": 5500000,
+     "refundCount": 3,
+     "refundTotal": 60000,
+     "topUpCount": 0,
+     "topUpTotal": 0
+    }
+   },
+   "reconcile": {
+    "aged": [],
+    "chase": [
+     {
+      "id": "s02",
+      "outstanding": 970000
+     }
+    ],
+    "handoff": {
+     "s01": 1000000,
+     "s02": 1530000,
+     "s03": 500000,
+     "s04": 1500000
+    },
+    "investors": {
+     "s01": {
+      "cashDue": 1000000,
+      "difference": 20000,
+      "received": 1020000,
+      "status": "overpaid"
+     },
+     "s02": {
+      "cashDue": 2500000,
+      "difference": -970000,
+      "received": 1530000,
+      "status": "partial"
+     },
+     "s03": {
+      "cashDue": 500000,
+      "difference": 10000,
+      "received": 510000,
+      "status": "overpaid"
+     },
+     "s04": {
+      "cashDue": 1500000,
+      "difference": 30000,
+      "received": 1530000,
+      "status": "overpaid"
+     }
+    },
+    "lines": {
+     "b01": {
+      "assignedTo": "s04",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b02": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b03": {
+      "assignedTo": "s01",
+      "candidates": [],
+      "status": "confirmed"
+     },
+     "b04": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b05": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b06": {
+      "assignedTo": "s02",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b07": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "skipped"
+     },
+     "b08": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "future"
+     }
+    },
+    "refunds": [
+     {
+      "amount": 20000,
+      "id": "s01",
+      "reason": "overpayment"
+     },
+     {
+      "amount": 10000,
+      "id": "s03",
+      "reason": "overpayment"
+     },
+     {
+      "amount": 30000,
+      "id": "s04",
+      "reason": "overpayment"
+     }
+    ],
+    "totals": {
+     "auto": 3570000,
+     "booked": 4590000,
+     "cashDueTotal": 5610000,
+     "inScope": 5224000,
+     "inScopeCount": 6,
+     "notBooked": 634000,
+     "rejected": 634000,
+     "suggested": 0,
+     "unmatched": 0
+    }
+   }
+  },
+  "W6": {
+   "change": "tiered carry: <= 2.00x 10%, <= 3.00x 20%, no ceiling 25%",
+   "exit": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "capital": 1000000,
+      "distribution": 3425000,
+      "gain": 2425000,
+      "multiple100": 343
+     },
+     "s02": {
+      "capital": 1500000,
+      "distribution": 5137500,
+      "gain": 3637500,
+      "multiple100": 343
+     },
+     "s03": {
+      "capital": 500000,
+      "distribution": 1712500,
+      "gain": 1212500,
+      "multiple100": 343
+     },
+     "s04": {
+      "capital": 1500000,
+      "distribution": 5137500,
+      "gain": 3637500,
+      "multiple100": 343
+     }
+    },
+    "steps": {
+     "carry": 2437500,
+     "catchUpToLead": 0,
+     "catchUpTranche": 0,
+     "distributable": 17850000,
+     "exitCosts": 150000,
+     "hurdlePaid": 0,
+     "investorsTotal": 15412500,
+     "profit": 13350000,
+     "residual": 13350000,
+     "residualToInvestors": 10912500,
+     "residualToLead": 2437500,
+     "returnOfCapital": 4500000
+    },
+    "tiers": [
+     {
+      "carry": 450000,
+      "profit": 4500000,
+      "rate": 1000,
+      "upTo100": 200
+     },
+     {
+      "carry": 900000,
+      "profit": 4500000,
+      "rate": 2000,
+      "upTo100": 300
+     },
+     {
+      "carry": 1087500,
+      "profit": 4350000,
+      "rate": 2500,
+      "upTo100": null
+     }
+    ]
+   }
+  },
+  "W7": {
+   "change": "proceeds £30,000",
+   "exit": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "capital": 1000000,
+      "distribution": 633333,
+      "gain": -366667,
+      "multiple100": 63
+     },
+     "s02": {
+      "capital": 1500000,
+      "distribution": 950000,
+      "gain": -550000,
+      "multiple100": 63
+     },
+     "s03": {
+      "capital": 500000,
+      "distribution": 316667,
+      "gain": -183333,
+      "multiple100": 63
+     },
+     "s04": {
+      "capital": 1500000,
+      "distribution": 950000,
+      "gain": -550000,
+      "multiple100": 63
+     }
+    },
+    "steps": {
+     "carry": 0,
+     "catchUpToLead": 0,
+     "catchUpTranche": 0,
+     "distributable": 2850000,
+     "exitCosts": 150000,
+     "hurdlePaid": 0,
+     "investorsTotal": 2850000,
+     "profit": 0,
+     "residual": 0,
+     "residualToInvestors": 0,
+     "residualToLead": 0,
+     "returnOfCapital": 2850000
+    }
+   }
+  },
+  "W8": {
+   "change": "escrow: buyer holds back £18,000; first distribution on proceeds £162,000, escrow release = main exit minus the first",
+   "escrowRelease": {
+    "carry": 360000,
+    "investors": {
+     "s01": {
+      "distribution": 320000
+     },
+     "s02": {
+      "distribution": 480000
+     },
+     "s03": {
+      "distribution": 160000
+     },
+     "s04": {
+      "distribution": 480000
+     }
+    },
+    "investorsTotal": 1440000
+   },
+   "exit": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "capital": 1000000,
+      "distribution": 3053333,
+      "gain": 2053333,
+      "multiple100": 305
+     },
+     "s02": {
+      "capital": 1500000,
+      "distribution": 4580000,
+      "gain": 3080000,
+      "multiple100": 305
+     },
+     "s03": {
+      "capital": 500000,
+      "distribution": 1526667,
+      "gain": 1026667,
+      "multiple100": 305
+     },
+     "s04": {
+      "capital": 1500000,
+      "distribution": 4580000,
+      "gain": 3080000,
+      "multiple100": 305
+     }
+    },
+    "steps": {
+     "carry": 2310000,
+     "catchUpToLead": 527994,
+     "catchUpTranche": 527994,
+     "distributable": 16050000,
+     "exitCosts": 150000,
+     "hurdlePaid": 2111976,
+     "investorsTotal": 13740000,
+     "profit": 11550000,
+     "residual": 8910030,
+     "residualToInvestors": 7128024,
+     "residualToLead": 1782006,
+     "returnOfCapital": 4500000
+    }
+   }
+  },
+  "W9": {
+   "allocation": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "claimableAmount": 999900,
+      "claimableShares": 6666,
+      "fee": 0,
+      "invested": 1000000,
+      "microShares": 6666666666,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1000000,
+      "refund": 0,
+      "target": 1000000,
+      "unclaimableAmount": 100
+     },
+     "s02": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     },
+     "s03": {
+      "claimableAmount": 499950,
+      "claimableShares": 3333,
+      "fee": 10000,
+      "invested": 500000,
+      "microShares": 3333333333,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 510000,
+      "refund": 0,
+      "target": 500000,
+      "unclaimableAmount": 50
+     },
+     "s04": {
+      "claimableAmount": 1500000,
+      "claimableShares": 10000,
+      "fee": 30000,
+      "invested": 1500000,
+      "microShares": 10000000000,
+      "participating": true,
+      "platformFeeShare": 0,
+      "received": 1530000,
+      "refund": 0,
+      "target": 1500000,
+      "unclaimableAmount": 0
+     }
+    },
+    "totals": {
+     "companyFees": 0,
+     "feeTotals": {
+      "lead": 70000
+     },
+     "investorFees": 70000,
+     "leadInvoice": 225000,
+     "participants": 4,
+     "platformFee": 225000,
+     "platformFeeBase": 4500000,
+     "platformFeePayer": "lead",
+     "received": 4570000,
+     "refunds": 0,
+     "totalInvested": 4500000,
+     "wire": 4500000
+    }
+   },
+   "change": "Son Goku (s01) on own terms: on top, no cash fee; cash due and b03 £10,000",
+   "exit": {
+    "blockers": [],
+    "investors": {
+     "s01": {
+      "capital": 1000000,
+      "distribution": 3373333,
+      "gain": 2373333,
+      "multiple100": 337
+     },
+     "s02": {
+      "capital": 1500000,
+      "distribution": 5060000,
+      "gain": 3560000,
+      "multiple100": 337
+     },
+     "s03": {
+      "capital": 500000,
+      "distribution": 1686667,
+      "gain": 1186667,
+      "multiple100": 337
+     },
+     "s04": {
+      "capital": 1500000,
+      "distribution": 5060000,
+      "gain": 3560000,
+      "multiple100": 337
+     }
+    },
+    "steps": {
+     "carry": 2670000,
+     "catchUpToLead": 527994,
+     "catchUpTranche": 527994,
+     "distributable": 17850000,
+     "exitCosts": 150000,
+     "hurdlePaid": 2111976,
+     "investorsTotal": 15180000,
+     "profit": 13350000,
+     "residual": 10710030,
+     "residualToInvestors": 8568024,
+     "residualToLead": 2142006,
+     "returnOfCapital": 4500000
+    }
+   },
+   "reconcile": {
+    "aged": [],
+    "chase": [
+     {
+      "id": "s02",
+      "outstanding": 1020000
+     }
+    ],
+    "handoff": {
+     "s01": 1000000,
+     "s02": 1530000,
+     "s03": 510000,
+     "s04": 1530000
+    },
+    "investors": {
+     "s01": {
+      "cashDue": 1000000,
+      "difference": 0,
+      "received": 1000000,
+      "status": "paid"
+     },
+     "s02": {
+      "cashDue": 2550000,
+      "difference": -1020000,
+      "received": 1530000,
+      "status": "partial"
+     },
+     "s03": {
+      "cashDue": 510000,
+      "difference": 0,
+      "received": 510000,
+      "status": "paid"
+     },
+     "s04": {
+      "cashDue": 1530000,
+      "difference": 0,
+      "received": 1530000,
+      "status": "paid"
+     }
+    },
+    "lines": {
+     "b01": {
+      "assignedTo": "s04",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b02": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b03": {
+      "assignedTo": "s01",
+      "candidates": [],
+      "status": "confirmed"
+     },
+     "b04": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "rejected"
+     },
+     "b05": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b06": {
+      "assignedTo": "s02",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b07": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "skipped"
+     },
+     "b08": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "future"
+     }
+    },
+    "refunds": [],
+    "totals": {
+     "auto": 3570000,
+     "booked": 4570000,
+     "cashDueTotal": 5590000,
+     "inScope": 5204000,
+     "inScopeCount": 6,
+     "notBooked": 634000,
+     "rejected": 634000,
+     "suggested": 0,
+     "unmatched": 0
+    }
+   },
+   "reconcileBeforeReview": {
+    "aged": [
+     "b02"
+    ],
+    "chase": [
+     {
+      "id": "s01",
+      "outstanding": 1000000
+     },
+     {
+      "id": "s02",
+      "outstanding": 1020000
+     }
+    ],
+    "handoff": {
+     "s01": 0,
+     "s02": 1530000,
+     "s03": 510000,
+     "s04": 1530000
+    },
+    "investors": {
+     "s01": {
+      "cashDue": 1000000,
+      "difference": -1000000,
+      "received": 0,
+      "status": "outstanding"
+     },
+     "s02": {
+      "cashDue": 2550000,
+      "difference": -1020000,
+      "received": 1530000,
+      "status": "partial"
+     },
+     "s03": {
+      "cashDue": 510000,
+      "difference": 0,
+      "received": 510000,
+      "status": "paid"
+     },
+     "s04": {
+      "cashDue": 1530000,
+      "difference": 0,
+      "received": 1530000,
+      "status": "paid"
+     }
+    },
+    "lines": {
+     "b01": {
+      "assignedTo": "s04",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b02": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "unmatched"
+     },
+     "b03": {
+      "assignedTo": null,
+      "candidates": [
+       {
+        "id": "s01",
+        "score": 0.55
+       }
+      ],
+      "status": "suggested"
+     },
+     "b04": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "unmatched"
+     },
+     "b05": {
+      "assignedTo": "s03",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b06": {
+      "assignedTo": "s02",
+      "candidates": [],
+      "status": "auto"
+     },
+     "b07": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "skipped"
+     },
+     "b08": {
+      "assignedTo": null,
+      "candidates": [],
+      "status": "future"
+     }
+    },
+    "refunds": [],
+    "totals": {
+     "auto": 3570000,
+     "booked": 3570000,
+     "cashDueTotal": 5590000,
+     "inScope": 5204000,
+     "inScopeCount": 6,
+     "notBooked": 1634000,
+     "rejected": 0,
+     "suggested": 1000000,
+     "unmatched": 634000
+    }
+   }
+  }
+ }
+}

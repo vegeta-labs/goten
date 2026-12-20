@@ -9,7 +9,7 @@ import { allocate, type AllocationInput, type Fee } from './allocation'
 import { distribute, type WaterfallInput } from './waterfall'
 import { decide, handoffToAllocation, reconcile, type BankLine, type Commitment, type Decisions } from './reconcile'
 import { previewFeePayerChange, type FeePayerInput } from './feePayer'
-import { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PRICE_MICROS } from './sample'
+import { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PRICE_MICROS } from './northwind'
 
 type Case = Record<string, unknown> & { kind: 'allocation' | 'waterfall' | 'reconcile' | 'feePayerChange' }
 

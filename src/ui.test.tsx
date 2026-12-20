@@ -7,6 +7,9 @@ import { Checks } from './components/common'
 import { readFileSync } from 'node:fs'
 import { NO_TERMS, STORAGE_KEY } from './state'
 
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
+
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()
   get length() {
@@ -457,7 +460,8 @@ describe('M2 interface', () => {
     click('Change to EUR')
     expect(labels()).toContain('(€, blank = none)')
     tab(/Reconciliation/)
-    for (const t of ['Cash due (€, including any fees charged to the investor, except the platform fee)' /* v0.9, R-REC-01.1 */, 'Amount (€)']) expect(labels()).toContain(t)
+    for (const t of ['Cash due (€, including any fees charged to the investor, except the platform fee)' /* v0.9, R-REC-01.1 */, 'Amount (€)'])
+      expect(labels()).toContain(t)
     tab(/Allocation/)
     for (const t of ['Share price (€ per share)', 'Round cap (€, blank = no cap)', 'Rate (%) or amount (€)', 'Cash received (€)']) expect(labels()).toContain(t)
     tab(/Exit distribution/)
@@ -582,7 +586,9 @@ describe('M2 interface', () => {
       fireEvent.blur(field)
       fireEvent.keyDown(field, { key: 'Enter' })
       expect(field.value).toBe('100.00')
-      expect(JSON.parse(storage.getItem(STORAGE_KEY)!).allocation.investors).toEqual([{ id: 'bob', name: 'Bob', received: '100.00', scheme: 'none', ...NO_TERMS }]) // v0.9: own-terms text fields
+      expect(JSON.parse(storage.getItem(STORAGE_KEY)!).allocation.investors).toEqual([
+        { id: 'bob', name: 'Bob', received: '100.00', scheme: 'none', ...NO_TERMS },
+      ]) // v0.9: own-terms text fields
       expect(screen.queryByTestId('updating')).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -764,23 +770,6 @@ describe('M2 interface', () => {
     expect((screen.getByRole('button', { name: 'Hand off to exit distribution' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('R-X-01 the tour puts back only the demo cap it set, and Exit tour keeps the data', () => {
-    render(<App storage={new MemoryStorage()} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }))
-    click('Next')
-    click('Next')
-    expect(screen.getByTestId('tour-card').textContent).toContain('Step 10 of 12')
-    click('Try a £80,000 cap')
-    expect(screen.getByTestId('blockers').textContent).toContain('Isla Campbell')
-    click('Next')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '150000.00')
-    click('Exit tour')
-    expect(screen.queryByTestId('tour-card')).toBeNull()
-    expect(screen.getByTestId('alloc-totals').textContent).toContain('£100,395.00')
-    expect(screen.getByRole('button', { name: 'Resume tour (step 11 of 12)' })).toBeTruthy()
-  })
-
   it('R-X-01 starting the tour over your own data warns first; Not now changes nothing', () => {
     render(<App storage={new MemoryStorage()} />)
     click('I understand')
@@ -790,23 +779,6 @@ describe('M2 interface', () => {
     click('Not now')
     expect(screen.queryByTestId('tour-start')).toBeNull()
     expect(screen.getAllByLabelText(/^Investor \d+ name$/)).toHaveLength(1)
-  })
-
-  it('R-X-01 after a reload in the middle of the step-10 demo, Resume and Next still put the cap back (review M3 #2)', () => {
-    const storage = new MemoryStorage()
-    const first = render(<App storage={storage} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }))
-    click('Next')
-    click('Next')
-    click('Try a £80,000 cap')
-    first.unmount()
-    render(<App storage={storage} />)
-    click('Resume tour (step 10 of 12)')
-    expect(screen.getByTestId('tour-card').textContent).toContain('Next puts the cap back to £150,000.00')
-    click('Next')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '150000.00')
-    expect(screen.getByTestId('tour-card').textContent).toContain('Step 11 of 12')
   })
 
   it('R-X-01 restarting a resumed tour over your own data warns first (review M3 #5)', () => {
@@ -824,29 +796,6 @@ describe('M2 interface', () => {
     click('Add investor')
     click('Resume tour (step 6 of 12)')
     expect(screen.getByTestId('tour-stale').textContent).toContain('This replaces the deal currently on this page.')
-  })
-
-  it('R-X-01 keyboard: → moves on only when the step allows, never while typing; the target is described by the card', () => {
-    render(<App storage={new MemoryStorage()} />)
-    click('I understand — take the 3-minute tour')
-    const card = () => screen.getByTestId('tour-card').textContent!
-    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
-    expect(card()).toContain('Step 2 of 12')
-    fireEvent.keyDown(document.body, { key: 'ArrowRight' }) // Chloe not confirmed yet
-    expect(card()).toContain('Step 2 of 12')
-    const target = document.querySelector('[data-tour="review-t03"]')!
-    expect(target.classList.contains('tour-target')).toBe(true)
-    expect(document.getElementById(target.getAttribute('aria-describedby')!)?.textContent).toContain('No reference at all')
-    click('Do this for me')
-    fireEvent.keyDown(screen.getAllByLabelText('Paste CSV text (first line is the header)')[0], { key: 'ArrowRight' })
-    expect(card()).toContain('Step 2 of 12')
-    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
-    expect(card()).toContain('Step 3 of 12')
-    fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
-    expect(card()).toContain('Step 2 of 12')
-    expect(card()).toContain('Done ✓') // Back shows the decision, it does not undo it
-    fireEvent.keyDown(document.body, { key: 'Escape' })
-    expect(screen.queryByTestId('tour-card')).toBeNull()
   })
 
   it('R-ALL-11 hand-off to exit also waits for input errors and edits in progress', () => {
@@ -873,68 +822,6 @@ describe('M2 interface', () => {
     pasteHoldings('name,capital,share_price\nA,10,2')
     expect(document.querySelector('table[aria-label="Holdings"] tbody tr')!.textContent).toContain('5.000000')
     expect((screen.getByRole('button', { name: 'Export holdings CSV' }) as HTMLButtonElement).disabled).toBe(false)
-  })
-
-  function tourToStep10(storage = new MemoryStorage()) {
-    render(<App storage={storage} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }))
-    click('Next')
-    click('Next')
-    return storage
-  }
-
-  it('R-X-01 the demo puts back the cap that was there before it (Codex M3 R1 #2 A)', () => {
-    tourToStep10()
-    edit('Round cap', '120000')
-    click('Try a £80,000 cap')
-    expect(screen.getByTestId('tour-card').textContent).toContain('Next puts the cap back to £120,000.00.')
-    click('Next')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '120000')
-  })
-
-  it("R-X-01 after Exit tour the demo is over: a cap the person types later is never the tour's (Codex M3 R1 #2 B)", () => {
-    const storage = tourToStep10()
-    click('Try a £80,000 cap')
-    click('Exit tour')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '150000.00')
-    expect(JSON.parse(storage.getItem('goten:tour')!).demoFrom).toBeNull()
-    edit('Round cap', '80000')
-    click('Resume tour (step 10 of 12)')
-    // the person's 80,000 blocks the allocation, so the tour asks before replaying instead of treating it as its own
-    expect(screen.getByTestId('tour-stale')).toBeTruthy()
-    click('Cancel')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '80000')
-  })
-
-  it('R-X-01 resuming after the sample was edited asks first (Codex M3 R1 #3)', () => {
-    render(<App storage={new MemoryStorage()} />)
-    click('I understand — take the 3-minute tour')
-    for (let i = 0; i < 5; i++) {
-      const doIt = screen.queryByRole('button', { name: 'Do this for me' })
-      if (doIt) fireEvent.click(doIt)
-      click('Next')
-    }
-    expect(screen.getByTestId('tour-card').textContent).toContain('Step 6 of 12')
-    click('Exit tour')
-    fireEvent.click(screen.getByText(/^Bank statement \(16 lines\)$/))
-    edit('Bank line 4 amount', '3000')
-    click('Resume tour (step 6 of 12)')
-    expect(screen.getByTestId('tour-stale').textContent).toContain('This replaces the deal currently on this page.')
-  })
-
-  it('R-X-01 a chapter jump over edited data asks first; Replace and jump replays (Codex M3 R1 #1)', () => {
-    tourToStep10()
-    edit('Share price', '5')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    expect(screen.getByTestId('tour-jump').textContent).toContain('This replaces the deal currently on this page.')
-    expect(screen.queryByTestId('tour-card')).toBeNull()
-    click('Cancel')
-    expect(screen.getByLabelText('Share price')).toHaveProperty('value', '5')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    click('Replace and jump')
-    expect(screen.getByTestId('tour-card').textContent).toContain('Step 12 of 12')
-    expect(screen.getByTestId('exit-totals').textContent).toContain('£57,021.00')
   })
 
   it('C-03 the holdings export uses the full holdings validation (Codex M3 R1 #6)', () => {
@@ -968,20 +855,6 @@ describe('M2 interface', () => {
     expect(screen.getByTestId('tour-card').textContent).toContain('Step 1 of 12')
   })
 
-  it('R-X-01 a jump during the demo protects a cap set before or during it (Codex M3 R2 #8)', () => {
-    tourToStep10()
-    edit('Round cap', '120000')
-    click('Try a £80,000 cap')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    expect(screen.getByTestId('tour-jump')).toBeTruthy()
-    cleanup()
-    tourToStep10()
-    click('Try a £80,000 cap')
-    edit('Round cap', '120000')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    expect(screen.getByTestId('tour-jump')).toBeTruthy()
-  })
-
   it("R-X-01 restarting from the tour's own state does not warn; after an edit it does", () => {
     render(<App storage={new MemoryStorage()} />)
     click('I understand — take the 3-minute tour')
@@ -993,16 +866,6 @@ describe('M2 interface', () => {
     edit('Bank line 1 amount', '1')
     click('Load sample deal')
     expect(screen.getByTestId('tour-start').textContent).toContain('This replaces the deal currently on this page.')
-  })
-
-  it("R-X-01 a cap the person sets during the demo is theirs, even if they type the demo's value again (Codex M3 R3 #9)", () => {
-    const storage = tourToStep10()
-    click('Try a £80,000 cap')
-    edit('Round cap', '120000')
-    edit('Round cap', '80000')
-    expect(JSON.parse(storage.getItem('goten:tour')!).demoFrom).toBeNull()
-    click('Exit tour')
-    expect(screen.getByLabelText('Round cap')).toHaveProperty('value', '80000')
   })
 
   it('R-X-01 the first-visit tour button warns if something was typed underneath (Codex M3 R3 #10)', () => {

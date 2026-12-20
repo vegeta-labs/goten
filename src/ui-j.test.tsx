@@ -6,6 +6,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import App from './App'
 import { STORAGE_KEY } from './state'
 
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
+
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()
   get length() {

@@ -1,6 +1,6 @@
 // Guided tour card (R-X-01, docs/en/05_GUIDED_TOUR.md v0.2). Non-modal, keyboard-first; no overlay, no inline styles.
 import { useEffect, useId, useRef, useState } from 'react'
-import { CHAPTERS, STEPS, firstStepOf, type Chapter, type Ctx, type TryNext } from '../tour/script'
+import { CHAPTERS, DEMO_CAP_ASK, STEPS, firstStepOf, type Chapter, type Ctx, type TryNext } from '../tour/script'
 import { byTour } from '../tour/anchor'
 
 export function TourCard({
@@ -160,7 +160,7 @@ export function TourCard({
         </button>
         {step.id === 'scale-back' && !demo && (
           <button type="button" onClick={onDemo}>
-            Try a £80,000 cap
+            {DEMO_CAP_ASK}
           </button>
         )}
         {wrong ? (
@@ -242,7 +242,10 @@ export function TourNote({
           <p className="tour-count" id={titleId}>
             Guided tour
           </p>
-          <p>Walk through a sample seed round: you&apos;ll book receipts, close the round and split an exit. About 3 minutes — leave any time with Esc.</p>
+          <p>
+            Walk through the Senzu Labs round, a sample deal: you&apos;ll book receipts, close the round and split an exit. About 3 minutes — leave any time
+            with Esc.
+          </p>
           {replaces && <p className="tour-wrong">This replaces the deal currently on this page. It is stored only in this browser.</p>}
           <div className="tour-actions">
             <button type="button" className="primary" ref={primary} onClick={onStart}>

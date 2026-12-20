@@ -529,6 +529,11 @@ def fee_payer_change(case):
         need_int(inv.get("cashDue"), 1, MONEY_MAX)
     due = {inv["id"]: inv["cashDue"] for inv in investors}
     scheme = {inv["id"]: inv.get("scheme", "none") for inv in investors}
+    # v0.9.2 R-ALL-12.3: optional net received (booked - refunded) per investor; absent = paid in full (R = cashDue)
+    received = {}
+    for inv in investors:
+        rv = inv.get("received")
+        received[inv["id"]] = due[inv["id"]] if rv is None else need_int(rv, -MONEY_MAX, MONEY_MAX)
 
     # input validation of Fees and Fees' (R-ALL-01/02); raises Invalid -> ok:false
     allocation(_alloc_case(case, fees, []))
@@ -565,7 +570,7 @@ def fee_payer_change(case):
         for i in ids:
             out_inv[i] = {"cashDue": due[i], "participatingBefore": part1[i], "unchanged": None, "target": None,
                           "newCashDue": None, "difference": None, "participatingAfter": None, "investedAfter": None}
-        return _fpc_out(blockers, out_inv, ids, due, fee_before, None, False)
+        return _fpc_out(blockers, out_inv, ids, due, fee_before, None, False, received)
 
     # step 2
     N = {}
@@ -601,7 +606,7 @@ def fee_payer_change(case):
         }
         if "target" in v:  # v0.9 extended allocation: also report step-3 T before the platform fee
             out_inv[i]["targetAfter"] = v["target"]
-    return _fpc_out(blockers, out_inv, ids, due, fee_before, a3["feeTotals"][fee_id], True)
+    return _fpc_out(blockers, out_inv, ids, due, fee_before, a3["feeTotals"][fee_id], True, received)
 
 
 def _m_of(case, fees, R):
@@ -624,16 +629,19 @@ def _m_of_participates(case, fees, R):
     return amt >= (case.get("minimum", 0) or 0)
 
 
-def _fpc_out(blockers, out_inv, ids, due, fee_before, fee_after, computed):
+def _fpc_out(blockers, out_inv, ids, due, fee_before, fee_after, computed, received):
     bl = [{"code": c, "investor": (i or None)} for c, i in sorted(blockers)]
     tot = {"cashDue": sum(due[i] for i in ids), "newCashDue": None, "difference": None,
            "topUpCount": None, "topUpTotal": None, "refundCount": None, "refundTotal": None}
     if computed:
         diffs = [out_inv[i]["difference"] for i in ids]
+        # v0.9.2 R-ALL-12.3: a refund is money actually paid back:
+        # refund_i = max(0, R - new due) - max(0, R - current due); a lower due for someone short is not a refund
+        refunds = [max(0, received[i] - out_inv[i]["newCashDue"]) - max(0, received[i] - due[i]) for i in ids]
         tot.update({
             "newCashDue": sum(out_inv[i]["newCashDue"] for i in ids), "difference": sum(diffs),
             "topUpCount": sum(1 for d in diffs if d > 0), "topUpTotal": sum(d for d in diffs if d > 0),
-            "refundCount": sum(1 for d in diffs if d < 0), "refundTotal": -sum(d for d in diffs if d < 0),
+            "refundCount": sum(1 for x in refunds if x > 0), "refundTotal": sum(x for x in refunds if x > 0),
         })
     return {"ok": True, "canApply": not bl, "blockers": bl, "investors": out_inv,
             "feeBefore": fee_before, "feeAfter": fee_after, "totals": tot}
@@ -690,6 +698,29 @@ def _fixed_steps(C, D, k, h, c, n100):
             remaining -= tranche
     carry = to_lead_cu + half_up(Fraction(remaining * k, BP))
     return roc, hurdle_paid, tranche, to_lead_cu, carry
+
+
+def tier_breakdown(C, profit, tiers):
+    """C-DIS-6 per tier (for display, test plan §3.1 W6): boundary B_j = halfUp((m_j - 1) x C), B_0 = 0;
+    tier profit = clamp(profit - B_{j-1}, 0, B_j - B_{j-1}) (last tier unbounded); tier carry =
+    halfUp(tier profit x rate). Returns [{"upTo100", "rate", "profit", "carry"}]; the carries sum to the
+    waterfall's tiered carry."""
+    out, prev_b = [], 0
+    for t in tiers:
+        if t["upTo100"] is None:
+            band = max(profit - prev_b, 0)
+        else:
+            b = half_up(Fraction((t["upTo100"] - 100) * C, 100))
+            band = min(max(profit - prev_b, 0), b - prev_b)
+            prev_b = b
+        out.append({"upTo100": t["upTo100"], "rate": t["rate"], "profit": band,
+                    "carry": half_up(Fraction(band * t["rate"], BP))})
+    return out
+
+
+def multiple100(distribution, capital):
+    """C-DIS-7 multiple = distribution / capital, 2 decimals, as hundredths; rounding half up (C-02)."""
+    return half_up(Fraction(distribution * 100, capital))
 
 
 def _payees(case, K):

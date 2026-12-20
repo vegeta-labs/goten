@@ -1,6 +1,6 @@
 # Walk the sample deal
 
-Go through all three steps with the built-in Northwind Robotics seed round. It has 12 investors and 16 bank lines, in pounds.
+Go through all three steps with the built-in Senzu Labs round. It has 4 investors and 8 bank lines, in pounds.
 
 ## What you need
 
@@ -19,71 +19,70 @@ Loading the sample replaces whatever is on the page and clears the activity log.
 
 You land on **1. Reconciliation**. The **Summary** shows:
 
-| Label               | Value       |
-| ------------------- | ----------- |
-| Receipts in scope   | £114,840.00 |
-| Booked to investors | £66,000.00  |
-| Not booked          | £48,840.00  |
-| Waiting for review  | 3           |
-| Cash due            | £124,000.00 |
+| Label               | Value      |
+| ------------------- | ---------- |
+| Receipts in scope   | £52,240.00 |
+| Booked to investors | £35,700.00 |
+| Not booked          | £16,540.00 |
+| Waiting for review  | 1          |
+| Cash due            | £56,100.00 |
 
-Nine receipts were booked automatically, because their bank reference contains exactly one investor's payment reference. Everything else waits for you.
+Three receipts were booked automatically, because their bank reference contains exactly one investor's payment reference. Krillin wrote BUV68WUZ SENZU instead of BU-V68WUZ, and it still matches. Everything else waits for you.
 
-### 2. Review the three suggestions
+### 2. Review the suggestion
 
-Under **Needs your review · 3**, each receipt lists its suggested investor with a score and the reasons for it. Click:
+Under **Needs your review · 1**, the receipt lists its suggested investor with a score and the reasons for it. Click **Confirm Son Goku** for £10,200.00 with no reference (score 0.55). In a real deal, check that the paying account is the investor's own first.
 
-- **Confirm Chloe Martin** for £20,000.00 with no reference (score 0.55).
-- **Confirm Elena Rossi** for £15,000.00 from a family office (score 0.35).
-- **Confirm Kavya Iyer** for £7,500.00 with the reference NW 11 (score 0.80).
-
-**Booked to investors** rises to £108,500.00 and **Waiting for review** falls to 0.
+**Booked to investors** rises to £45,900.00 and **Waiting for review** falls to 0.
 
 ### 3. Mark the two payments that are not part of the deal
 
-Under **Bank lines**, find WESTBRIDGE SUPPLIES (£2,340.00) and SAM PATEL (£4,000.00, reference NW-0019). Click **Not part of this deal** on each.
+Under **Bank lines**, find WESTBRIDGE SUPPLIES (£2,340.00, reference INV 4471) and PILAF (£4,000.00, reference BU-QUEKC79). Click **Not part of this deal** on each.
 
-**Not booked** is now £6,340.00. Those two lines count for nobody.
+- WESTBRIDGE SUPPLIES looks like a misdirected supplier payment. It was flagged as long unmatched: a warning, not a decision.
+- BU-QUEKC79 contains Tien's reference BU-QUEKC7, but it is a different reference, so it was never booked to Tien.
+
+**Not booked** is now £6,340.00. Those two lines count for nobody. Sending the money back is your call, outside Goten.
+
+Two more lines are out of scope: the £45.00 bank charge is money out (**Skipped: not a receipt**), and the £3,000.00 dated 16 November came after the deal's as-of date of 13 November (**After the as-of date: not counted**). **Receipts in scope** stays £52,240.00.
 
 ### 4. Read the investor status and hand off
 
-The **Investors** table shows who has paid:
-
-- David Kim is **Underpaid** by £500.00.
-- Hugo Bernard is **Overpaid** by £5,000.00, listed under **To refund · 1**.
-- James Whitfield is **Not paid**: his £3,000.00 is dated 18 October, after the deal's as-of date of 16 October, so it is shown as **After the as-of date: not counted**.
+The **Investors** table shows who has paid. Son Goku, Krillin and Tien have paid in full. Yamcha is **Underpaid** by £10,200.00 and is on the chase list: **Copy message** next to the name gives you the chase email to send yourself.
 
 Click **Hand off to allocation**. Goten opens **2. Allocation**.
 
 ### 5. Check the allocation
 
-The share price (£2.4137), round cap (£150,000), platform fee (3%, paid by investors) and legal fee (£1,500, paid by the company) are already filled in. The **Result** shows:
+The share price (£1.50), round cap (£250,000), the 2% **Lead fee** (paid by investors, added on top of the commitment) and the pro-rata platform fee (5%, paid by the lead) are already filled in. The **Result** shows:
 
-| Label             | Value       |
-| ----------------- | ----------- |
-| Cash received     | £103,500.00 |
-| Total invested    | £100,395.00 |
-| Investor fees     | £3,105.00   |
-| Refunds           | £0.00       |
-| Company-paid fees | £1,500.00   |
-| Wire to company   | £98,895.00  |
+| Label                            | Value      |
+| -------------------------------- | ---------- |
+| Cash received                    | £45,900.00 |
+| Total invested                   | £45,000.00 |
+| Investor fees                    | £900.00    |
+| Refunds                          | £0.00      |
+| Company-paid fees                | £0.00      |
+| Wire to company                  | £45,000.00 |
+| Pro-rata platform fee (the lead) | £2,250.00  |
+| Invoice to lead                  | £2,250.00  |
 
-The £5,000.00 Hugo overpaid is not in these figures: it is listed under **Refunds outside the allocation**. James is shown as **Out: No money received**.
+Son Goku sent £10,200.00: £10,000.00 buys 6666.666666 shares at £1.50 and £200.00 is the Lead fee. Yamcha is in on the £15,300.00 that arrived, not the £25,500.00 due: in this sample the lead chose to close without the rest. The platform fee is invoiced to the lead, so no investor's amount changes.
 
 Click **Hand off to exit distribution**. Goten opens **3. Exit distribution**.
 
 ### 6. Read the exit
 
-The sample exit is already filled in: £390,000 of proceeds, £4,500 of costs, 6 years held, 20% carry, an 8% hurdle and 100% catch-up. The **Result** shows:
+The sample exit is already filled in: £180,000 of proceeds, £1,500 of costs, 5 years held, 20% carry, an 8% hurdle and 100% catch-up. The **Result** shows:
 
 | Label             | Value       |
 | ----------------- | ----------- |
-| Exit costs paid   | £4,500.00   |
-| Amount invested   | £100,395.00 |
-| Carry to the lead | £57,021.00  |
-| To investors      | £328,479.00 |
+| Exit costs paid   | £1,500.00   |
+| Amount invested   | £45,000.00  |
+| Carry to the lead | £26,700.00  |
+| To investors      | £151,800.00 |
 
-**Step by step** shows each layer of the split and why. Every result page ends with **Checks**; all of them should show a tick, apart from reminders.
+**Step by step** shows each layer of the split and why: return of capital £45,000.00, hurdle £21,119.76, catch-up £5,279.94 to the lead, then the 80/20 split of the rest. Every result page ends with **Checks**; all of them should show a tick, apart from reminders.
 
 ### 7. See the record
 
@@ -104,7 +103,7 @@ When the tour ends, a card offers **Keep exploring the sample**, **Clear and sta
 
 | What you see                                                          | What to do                                                                                                                                                                            |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hand-off disabled: Review the 3 suggested matches first.**          | A suggestion is still waiting. Decide it under **Needs your review**.                                                                                                                 |
+| **Hand-off disabled: Review the 1 suggested match first.**            | A suggestion is still waiting. Decide it under **Needs your review**.                                                                                                                 |
 | **Hand off to allocation** stays greyed out                           | Read the line under the buttons. If it says **Finish your edit first.**, press Enter or click out of the field you were editing.                                                      |
-| Different figures from this page                                      | You changed something, or some suggestions were decided differently. **Load sample deal** starts again.                                                                               |
+| Different figures from this page                                      | You changed something, or a suggestion was decided differently. **Load sample deal** starts again.                                                                                    |
 | **out of date** next to **2. Allocation** or **3. Exit distribution** | Something upstream changed after the hand-off. Open the page and click **Hand off again**. If **3. Exit distribution** has no such button, hand off again on **2. Allocation** first. |

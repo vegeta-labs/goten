@@ -15,7 +15,7 @@ import {
 import { importBank } from './csv'
 import { allocate } from './allocation'
 import { chaseListCsv, ledgerCsv } from './exports'
-import { SAMPLE_BANK, SAMPLE_COMMITMENTS } from './sample'
+import { SAMPLE_BANK, SAMPLE_COMMITMENTS } from './northwind'
 
 const C = (id: string, name: string, reference: string, cashDue: number): Commitment => ({ id, name, email: '', reference, cashDue, scheme: 'none' })
 const base: Commitment[] = [

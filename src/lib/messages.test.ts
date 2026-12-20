@@ -2,7 +2,7 @@
 import Papa from 'papaparse'
 import { describe, expect, it } from 'vitest'
 import { reconcile, type CommitmentResult } from './reconcile'
-import { SAMPLE_BANK, SAMPLE_COMMITMENTS, SAMPLE_SETTINGS } from './sample'
+import { SAMPLE_BANK, SAMPLE_COMMITMENTS, SAMPLE_SETTINGS } from './northwind'
 import { amountWithCode, chaseMessage, longDate, queryMessage } from './messages'
 import { chaseListCsv } from './exports'
 

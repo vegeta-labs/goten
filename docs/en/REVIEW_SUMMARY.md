@@ -1,6 +1,6 @@
 # Review summary
 
-How each stage of Goten — Deal Calculations (called Deal Ops Toolkit until v1.2.2) was reviewed before it was accepted, written on 2026-10-20 at release v1.0.0, updated on 2026-10-21 at release v1.1.0, on 2026-10-26 for release v1.1.1, on 2026-10-27 for release v1.2.0, on 2026-10-28 for releases v1.2.1 and v1.2.2, on 2026-11-11 for releases v1.2.3 to v1.3.1, on 2026-11-12 for v1.4.0, and on 2026-11-26 for v1.5.0. The raw review output and the item-by-item triage notes stay in the private development repository; this summary replaces them in the public one. It is brought up to date at minor releases, not at every patch release.
+How each stage of Goten — Deal Calculations (called Deal Ops Toolkit until v1.2.2) was reviewed before it was accepted, written on 2026-10-20 at release v1.0.0, updated on 2026-10-21 at release v1.1.0, on 2026-10-26 for release v1.1.1, on 2026-10-27 for release v1.2.0, on 2026-10-28 for releases v1.2.1 and v1.2.2, on 2026-11-11 for releases v1.2.3 to v1.3.1, on 2026-11-12 for v1.4.0, on 2026-11-26 for v1.5.0, and on 2026-12-21 for v1.6.0. The raw review output and the item-by-item triage notes stay in the private development repository; this summary replaces them in the public one. It is brought up to date at minor releases, not at every patch release.
 
 ## How a review works
 
@@ -39,7 +39,10 @@ How each stage of Goten — Deal Calculations (called Deal Ops Toolkit until v1.
 | Storage keys and package renamed to Goten (v1.4.0) | — (medium risk: one fresh reviewer, no Codex round) | — | 1 |
 | v0.9 requirements, design, test plan and hand-off format: own fee terms, platform fee, refunds, hand-off file, personal carry | 5 (two on the requirements, then three on all the documents; the third with the owner's OK) | READY AFTER FIXES ×5 | 2 |
 | M7 own terms, platform fee, refunds, hand-off file, personal carry (v1.5.0) | 3 (the third, narrowed, with the owner's OK) | READY AFTER FIXES ×3 | 1 |
-| **Total** | **58** | | |
+| Hand-off format wording: every participant needs a name (docs only, with v1.6.0) | 1 | READY | 1 |
+| M8 Senzu Labs round as the sample, rewritten tour, fee payer Apply counts only refunds (v1.6.0) | 2 | READY AFTER FIXES ×2 | 1 |
+| Two more frozen what-ifs of the sample, escrow and a link with no cash fee (with v1.6.0) | 2 | READY AFTER FIXES, READY | 1 |
+| **Total** | **63** | | |
 
 One further M4 Codex run stopped at the review service's usage limit without output. It is not counted; the review was run again. In M5, while Codex was at its usage limit, a fresh-context reviewer agent ran round 5 as a stopgap; Codex then re-ran round 5 and only that run is counted.
 
@@ -73,6 +76,8 @@ One further M4 Codex run stopped at the review service's usage limit without out
 
 **Phone layout, v1.3.1.** From the owner's phone screenshots. The reviewer found only minor issues (focus after rotating the phone, printing the theme choice, Esc, the screen's safe area, test gaps, docs); six were fixed.
 
+**Senzu sample, v1.6.0 (2 rounds, then 2 for two more what-ifs).** The built-in sample became the deal the other modules use; every figure was worked out again by the oracle, which a separate agent extended from the requirements and test plan alone. No calculation error was found. The fresh reviewer found 5 issues and Codex 11 (2 major: "Do this for me" in the tour could act on an automatically booked receipt in a way the page does not allow, and one tour test had stopped testing anything on the new sample), all in what the tour cards said after a person edits the data; all were fixed. For the two what-ifs, the major finding was that the tests did not pin the intermediate steps of the escrow example; they now do.
+
 ## Counts at release
 
 From the release commit on 2026-10-20: 271 unit tests pass; all 143 test-plan cases due at release ran and passed (the other 5 IDs were removed in PRD v0.7); 22 end-to-end tests pass, covering all 9 planned end-to-end cases; 107 of 107 deliberate breakages are caught; the Python oracle passes its own 139 checks and agrees with the app field by field on the hand-calculated cases and on 1,100 generated cases.
@@ -96,3 +101,5 @@ Released as v1.3.0 and v1.3.1 on 2026-11-10: 464 unit tests; all 210 cases due r
 Checked on 2026-11-12 for v1.4.0: 466 unit tests; all 210 cases due ran and passed; 37 end-to-end tests covering all 12 planned end-to-end cases; 301 of 301 deliberate breakages caught (the full run; three added for the renamed keys); the oracle's self-check passes 180 of 180 and it agrees with the app on the hand-calculated cases and on 1,800 generated cases.
 
 Checked on 2026-11-26 for v1.5.0: 551 unit tests; all 272 cases due ran and passed; 40 end-to-end tests covering all 14 planned end-to-end cases; 337 of 337 deliberate breakages caught (the full run of 336, and 1 added with a fix from the release check); the oracle, extended for v0.9 by a separate agent that never reads the app's code, passes its self-check 282 of 282 and agrees with the app on 3,000 generated cases. A deal that uses none of the v0.9 inputs gives the same results as v1.4.2 on 3,000 random deals. None of the three code review rounds found a calculation error; their major findings were in the interface's handling of edits during an active fee payer change, files still being read when the data changed, and restoring saved data.
+
+Checked on 2026-12-21 for v1.6.0: 594 unit tests; all 285 cases due ran and passed; 44 end-to-end tests covering all 14 planned end-to-end cases; 358 of 358 deliberate breakages caught (the full run, as the fee payer rule changed); the oracle's self-check passes 358 of 358.

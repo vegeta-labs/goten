@@ -16,7 +16,7 @@ npm run dev
 
 Vite prints the local address. Open it, click **I understand**, then **Load sample deal**.
 
-You should see **Receipts in scope** £114,840.00 on **1. Reconciliation**. If you do, the app and its calculations are working.
+You should see **Receipts in scope** £52,240.00 on **1. Reconciliation**. If you do, the app and its calculations are working.
 
 ## Build and preview
 

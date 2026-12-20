@@ -1,6 +1,6 @@
 # How the numbers work
 
-These are the rules Goten uses, in plain language. The examples come from the built-in Northwind Robotics deal.
+These are the rules Goten uses, in plain language. The examples come from the built-in sample, the Senzu Labs round.
 
 ## General rules
 
@@ -23,7 +23,7 @@ For everything else, each investor gets a score between 0 and 1, built from:
 | Payer name matches        | Up to 0.30, by the share of name words that match              |
 | Amount matches            | 0.25: the amount equals their cash due, or what they still owe |
 
-Only investors with a score of 0.30 or more are shown, and at most three. If nobody reaches 0.30, no suggestion is shown: the receipt shows **Not matched** (or **Needs review** if an earlier decision on it was set aside) and waits for a person to assign it or mark it not part of this deal. In the sample, Kavya Iyer's receipt with the reference NW 11 scores 0.80: 0.25 for a near reference, 0.30 for the payer name and 0.25 for the amount.
+Only investors with a score of 0.30 or more are shown, and at most three. If nobody reaches 0.30, no suggestion is shown: the receipt shows **Not matched** (or **Needs review** if an earlier decision on it was set aside) and waits for a person to assign it or mark it not part of this deal. In the sample, Son Goku's £10,200.00 arrives with no reference at all and scores 0.55, from the payer name and the amount alone. It is suggested, not booked.
 
 **Received** is the sum of the receipts booked to an investor, less anything in their `refunded` column (refunds already made or on their way). **Booked to investors** in the summary is the gross total, before those refunds. **Difference** is received minus cash due.
 
@@ -34,7 +34,7 @@ Only investors with a score of 0.30 or more are shown, and at most three. If nob
 - **Deducted from the money wired**: (received − fixed fees) × (100% − fee rate).
 - **Added on top of the investment**: (received − fixed fees) ÷ (100% + fee rate).
 
-In the sample, Amelia received £10,000.00 with a 3% fee deducted, so she invests £9,700.00. With the fee added on top, she invests £9,708.73.
+In the sample, Son Goku sent £10,200.00 with the 2% Lead fee added on top, so Son Goku invests £10,000.00 and pays £200.00 in fees.
 
 **The minimum commitment** is checked against cash received when fees are deducted, and against the amount invested when fees are added on top. Anyone below it is out.
 
@@ -55,9 +55,9 @@ In these formulas, "amount invested" means the amount before any pro-rata platfo
 
 Anyone out pays no fees and gets everything back.
 
-**Shares** are the amount invested ÷ share price, cut off at 6 decimal places. This is for display only. Amelia's £9,700.00 at £2.4137 is 4018.726436 shares.
+**Shares** are the amount invested ÷ share price, cut off at 6 decimal places. This is for display only. Son Goku's £10,000.00 at £1.50 is 6666.666666 shares, never rounded up.
 
-**SEIS and EIS claimable** rounds down to whole shares. The claimable amount is those shares × the share price, rounded down to the penny, and whatever remains is **not claimable**. For Amelia that is 4,018 shares and £9,698.24, leaving £1.76.
+**SEIS and EIS claimable** rounds down to whole shares. The claimable amount is those shares × the share price, rounded down to the penny, and whatever remains is **not claimable**. Nobody in the sample claims relief, but if Son Goku's scheme were SEIS, 6,666 shares and £9,999.00 would be claimable, leaving £1.00 not claimable.
 
 **Company-paid and lead-paid percentage fees** are total invested × rate, rounded half-up. **Wire to company** is total invested − company-paid fees. Lead-paid fees are invoiced to the lead and do not affect the wire.
 
@@ -71,7 +71,7 @@ The money is paid out in this order:
 4. **Catch-up**, if set: a band of (carry rate × hurdle paid ÷ (catch-up rate − carry rate)), rounded half-up, or whatever is left if that is less. The lead takes the catch-up rate of it and investors take the rest.
 5. **Carried interest split**: the lead gets the carry rate of what remains, rounded half-up, and investors get the rest.
 
-In the sample, the hurdle is £100,395.00 × (1.08⁶ − 1) = £58,919.25. The catch-up band is 20% × £58,919.25 ÷ 80% = £14,729.81, all to the lead at 100%. That leaves £211,455.94, of which the lead takes 20%. Carry comes to £57,021.00, which is 20% of the £285,105.00 profit.
+In the sample, the hurdle is £45,000.00 × (1.08⁵ − 1) = £21,119.76. The catch-up band is 20% × £21,119.76 ÷ 80% = £5,279.94, all to the lead at 100%. That leaves £107,100.30, of which the lead takes 20%. Carry comes to £26,700.00, which is 20% of the £133,500.00 profit.
 
 **Tiered carry** has no hurdle or catch-up. Each band's rate applies only to the profit inside it. Band edges are (multiple − 1) × amount invested, rounded half-up to the penny, and each band's carry is rounded half-up.
 

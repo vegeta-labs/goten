@@ -1,5 +1,5 @@
 // Decision J at the state layer (Test Plan §2.6): locks, voids, staleness, hand-off requests, saved data, events.
-import { describe, expect, it } from 'vitest'
+import { vi, describe, expect, it } from 'vitest'
 import {
   allocationStale,
   feePayerChangeBlock,
@@ -25,6 +25,9 @@ import { holdingsFromAllocation } from './lib/snapshot'
 import { buildResult, hashProjection, parseRequest } from './lib/handoff'
 import { readFileSync } from 'node:fs'
 import { sampleLosesNothing } from './tour/script'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 const run = (s: AppState, ...actions: Action[]) => actions.reduce(reducer, s)
 const fresh = () => initialState(new Date('2026-10-20T12:00:00Z'))

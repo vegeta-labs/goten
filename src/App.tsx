@@ -134,8 +134,8 @@ export default function App({ storage = browserStorage() }: { storage?: Storage 
   )
   // C-ALL-11: the active fee payer change and, when the settings changed since, its re-check
   const recheck = useMemo(
-    () => deriveChangeRecheck({ deal, commitments, allocation, withdrawals, feePayerChanges }),
-    [deal, commitments, allocation, withdrawals, feePayerChanges],
+    () => deriveChangeRecheck({ deal, commitments, allocation, withdrawals, feePayerChanges, bank, decisions }),
+    [deal, commitments, allocation, withdrawals, feePayerChanges, bank, decisions],
   )
   const recOutcome = useMemo(() => (recDerived.input ? reconcile(recDerived.input) : null), [recDerived])
   const allocDerived = useMemo(() => deriveAllocation({ deal, allocation }), [deal, allocation])

@@ -8,15 +8,15 @@ Goten is the deal calculations module of Vegeta, software for SPV and syndicate 
 
 Every figure is checked automatically, and the exit waterfall is explained step by step. Around these steps: chase and payment-query texts you copy and send yourself, an activity log of every decision, withdrawal before closing, changing who pays a percentage fee before closing (recorded as a reversible adjustment), each investor's own fee terms and carry, a pro-rata platform fee, receipts net of refunds, and an allocation hand-off file for exchanging a closing with another tool. Deal data is processed and saved in your browser; the app sends none of it anywhere.
 
-**Live:** https://vegeta-goten.vercel.app (release `v1.5.1`)
+**Live:** https://vegeta-goten.vercel.app (release `v1.6.0`)
 
 **Website:** https://vegeta-ops.vercel.app/goten/ (source: https://github.com/vegeta-labs/vegeta-site)
 
 ## Try it
 
 1. Open the live link and click **"I understand — take the 3-minute tour"**.
-2. The tour loads a made-up seed round, "Northwind Robotics": 12 investors and 16 bank lines. Follow the card in the corner; press **Enter** or **Next** to move on, or **"Do this for me"** when a step asks you to act.
-3. You will see £114,840.00 of receipts, £100,395.00 invested at closing and, for a £390,000 exit with £4,500 of costs after 6 years (20% carry, 8% hurdle, full catch-up), £57,021.00 of carry and £328,479.00 to investors.
+2. The tour loads the sample deal, the Senzu Labs round: 4 investors and 8 bank lines. Follow the card in the corner; press **Enter** or **Next** to move on, or **"Do this for me"** when a step asks you to act.
+3. You will see £45,900.00 booked to investors, £45,000.00 invested at closing and, for a £180,000 exit with £1,500 of costs after 5 years (20% carry, 8% hurdle, full catch-up), £26,700.00 of carry and £151,800.00 to investors.
 
 "Load sample deal" brings the example back at any time; "Clear all data" empties the page.
 

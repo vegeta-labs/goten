@@ -6,7 +6,7 @@ These pages are for operations staff. You do not need to install anything or wri
 
 ## Start here
 
-1. [Walk the sample deal](getting-started.md): go through all three steps with the built-in Northwind Robotics deal.
+1. [Walk the sample deal](getting-started.md): go through all three steps with the built-in Senzu Labs round.
 2. [Prepare and import your CSV files](import-csv.md): investors, bank statement, allocation investors and holdings.
 
 ## The three steps

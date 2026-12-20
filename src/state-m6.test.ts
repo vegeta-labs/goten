@@ -1,6 +1,6 @@
 // PRD v0.8 (Test Plan §2.5, 〔M6〕): withdrawal before closing (C-REC-7) and changing who pays a fee (C-ALL-10/11),
 // through the reducer the page uses, with a fixed clock.
-import { describe, expect, it } from 'vitest'
+import { vi, describe, expect, it } from 'vitest'
 import {
   allocationStale,
   bankRow,
@@ -23,6 +23,9 @@ import { allocate } from './lib/allocation'
 import { adjustmentNote, changeBanner, withdrawalProblem, withdrawnSummary } from './lib/adjust'
 import { chaseListCsv, closingConfirmation, ledgerCsv } from './lib/exports'
 import { chaseMessage } from './lib/messages'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 const T0 = Date.UTC(2026, 9, 26, 10, 0, 0)
 const reducer = makeReducer(() => ({ epochMs: T0, offsetMinutes: 0 }))

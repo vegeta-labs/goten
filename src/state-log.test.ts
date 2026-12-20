@@ -1,13 +1,28 @@
 // PRD v0.8 C-X-1, R-X-08: what the reducer writes to the activity log, and how it is saved (Test Plan §2.5, 〔M5〕).
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
-import { bankRow, commitmentRow, initialState, makeReducer, NO_TERMS, parseSaved, saveState, STORAGE_KEY, trimAction, type Action, type AppState } from './state'
+import { vi, describe, expect, it } from 'vitest'
+import {
+  bankRow,
+  commitmentRow,
+  initialState,
+  makeReducer,
+  NO_TERMS,
+  parseSaved,
+  saveState,
+  STORAGE_KEY,
+  trimAction,
+  type Action,
+  type AppState,
+} from './state'
 import { deriveReconcile } from './derive'
 import { decide, handoffToAllocation, reconcile } from './lib/reconcile'
 import { importBank } from './lib/csv'
 import { SAMPLE_BANK, SAMPLE_COMMITMENTS } from './lib/sample'
 import { appendEvents, dropOldest, emptyLog, LOG_CAP, type LogEvent } from './lib/activity'
 import { plainMoney } from './lib/money'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 const T0 = Date.UTC(2026, 9, 23, 13, 5, 9)
 const reducer = makeReducer(() => ({ epochMs: T0, offsetMinutes: 60 }))
@@ -612,15 +627,6 @@ describe('M5 Codex round 2 fixes', () => {
     // every seq ever written is either kept or counted as removed
     expect(after.log.truncated!.count + after.log.entries.length).toBe(after.log.nextSeq - 1)
     expect(parseSaved(JSON.stringify(after))!.log).toEqual(after.log)
-  })
-
-  it('TC-X-05 the exit hand-off entry has the snapshot version, the number of holdings and their total', async () => {
-    const { stateAt, STEPS } = await import('./tour/script')
-    const end = stateAt(STEPS.length, fresh())
-    const exit = end.log.entries.find((e) => e.event === 'handoff_exit')!
-    expect(exit.detail).toMatch(/^snapshot v\d+ · 11 holdings · guided tour$/)
-    expect(end.exit.holdings).toHaveLength(11) // James is not in this close
-    expect(exit.amount).toBe(end.exit.holdings.reduce((a, h) => a + Math.round(Number(h.capital) * 100), 0))
   })
 
   it('TC-X-17 an append mixing duplicates and new receipts counts only the new rows and what they booked', () => {

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { allocate, type Fee } from './allocation'
 import { applyLabel, lowerBound, minimalCashDue, previewFeePayerChange, type FeePayerInput } from './feePayer'
-import { SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_FEES, SAMPLE_PRICE_MICROS } from './sample'
+import { SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_FEES, SAMPLE_PRICE_MICROS } from './northwind'
 
 const pct = (id: string, value: number, payer: Fee['payer']): Fee => ({ id, label: id, kind: 'percent', value, payer })
 const one = (cashDue: number, over: Partial<FeePayerInput> = {}): FeePayerInput => ({
@@ -187,5 +187,33 @@ describe('C-ALL-10 step 2 search', () => {
       if (!n.ok || I(n.value) !== T || I(n.value - 1) >= T) bad.push(JSON.stringify({ basis, fees, T, n }))
     }
     expect(bad.slice(0, 3)).toEqual([])
+  })
+})
+
+describe('R-ALL-12.3 v0.9.2: the button counts only refunds actually paid back', () => {
+  // £1,000 due with 3% deducted moved to the company: the new amount due is £970, a drop of £30
+  const refundOf = (received?: number) => {
+    const p = ok(one(100_000, { investors: [{ id: 'a', name: 'A', cashDue: 100_000, scheme: 'none', received }] }))
+    expect(p.rows[0].difference).toBe(-3_000)
+    return [p.totals.refunds, p.totals.refundTotal, p.rows[0].refund]
+  }
+  it('TC-ALL-53 no reconciliation data: paid in full, the whole drop (as in v0.9.1)', () => expect(refundOf(undefined)).toEqual([1, 3_000, 3_000]))
+  it('TC-ALL-53 ③ already overpaid: the whole drop adds to the refund', () => expect(refundOf(110_000)).toEqual([1, 3_000, 3_000]))
+  it('TC-ALL-53 paid exactly: the whole drop', () => expect(refundOf(100_000)).toEqual([1, 3_000, 3_000]))
+  it('TC-ALL-53 ④ paid part and still short after the drop: no refund', () => expect(refundOf(50_000)).toEqual([0, 0, 0]))
+  it('TC-ALL-53 ④ short by exactly the drop: no refund', () => expect(refundOf(97_000)).toEqual([0, 0, 0]))
+  it('TC-ALL-53 ⑤ paid part and overpaid after the drop: only the excess', () => expect(refundOf(98_500)).toEqual([1, 1_500, 1_500]))
+  it('TC-ALL-53 nothing received: no refund', () => expect(refundOf(0)).toEqual([0, 0, 0]))
+})
+
+describe('R-ALL-12.3 v0.9.2: received is checked (Codex M8 r2 #5)', () => {
+  it('TC-ALL-53 a net received that is not whole minor units is an input error, not a figure', () => {
+    for (const received of [98_500.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const o = previewFeePayerChange(one(100_000, { investors: [{ id: 'a', name: 'A', cashDue: 100_000, scheme: 'none', received }] }))
+      expect(o.ok).toBe(false)
+    }
+    // a negative net received (more refunded than booked, C-REC-4) is allowed: nothing comes back
+    const neg = ok(one(100_000, { investors: [{ id: 'a', name: 'A', cashDue: 100_000, scheme: 'none', received: -5_000 }] }))
+    expect([neg.totals.refunds, neg.totals.refundTotal]).toEqual([0, 0])
   })
 })

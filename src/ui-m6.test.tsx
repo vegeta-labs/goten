@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-// PRD v0.8 interface (Test Plan §2.5, 〔M6〕): withdrawal and "Change who pays a fee" panels, the end card's
-// "Try next" items 1 and 2, and the new terms.
-import { afterEach, describe, expect, it } from 'vitest'
+// PRD v0.8 interface (Test Plan §2.5, 〔M6〕): withdrawal and "Change who pays a fee" panels, and the new terms.
+// The end card's "Try next" items (TC-X-12, TC-X-20) run on the sample, in ui-tour.test.tsx.
+import { vi, afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 import { STORAGE_KEY } from './state'
-import { context, stateAt, STEPS, tryNext } from './tour/script'
 import { initialState, reducer, sampleState, type AppState } from './state'
 import { deriveReconcile } from './derive'
 import { decide, handoffToAllocation, reconcile } from './lib/reconcile'
 import { SAMPLE_COMMITMENTS } from './lib/sample'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()
@@ -111,7 +113,8 @@ describe('Change who pays a fee on the page (R-ALL-12, R-REC-12)', () => {
     const panel = () => screen.getByRole('region', { name: /Change who pays a fee/ })
     const apply = () => within(panel()).getByRole('button', { name: /^Apply:/ }) as HTMLButtonElement
     expect(screen.getByTestId('consent-text').textContent).toBe('The company’s consent needed — it pays by invoice or from the wire')
-    expect(apply().textContent).toBe('Apply: 0 top-ups totalling £0.00 · 12 refunds totalling £3,720.00')
+    // TC-ALL-53 ②: David and James have not paid in full, so their lower amounts due are no refund (R-ALL-12.3 v0.9.2)
+    expect(apply().textContent).toBe('Apply: 0 top-ups totalling £0.00 · 10 refunds totalling £3,045.00')
     expect(apply().disabled).toBe(true)
     fireEvent.change(within(panel()).getByRole('combobox', { name: 'New payer' }), { target: { value: 'lead' } })
     expect(screen.getByTestId('consent-text').textContent).toBe('Inform only — no consent needed')
@@ -191,9 +194,7 @@ describe('Change who pays a fee on the page (R-ALL-12, R-REC-12)', () => {
     tab(/Deal settings/)
     type('Minimum commitment', '1000')
     tab(/Allocation/)
-    expect(screen.getByTestId('settings-changed').textContent).toBe(
-      'Allocation settings changed since this fee payer change — any problems are listed here',
-    )
+    expect(screen.getByTestId('settings-changed').textContent).toBe('Allocation settings changed since this fee payer change — any problems are listed here')
     expect(screen.getByTestId('recheck-blockers').textContent).toBe('Isla Campbell would fall below the minimum commitment')
   })
 })
@@ -402,74 +403,5 @@ describe('terms and panel sentences (R-X-05, R-X-01.2)', () => {
         'Move a percentage fee to investors, the company or the lead before closing. Each investor’s amount due changes so their investment stays the same.',
       ),
     ).toBeTruthy()
-  })
-})
-
-const ITEM1 = "Mark Lucas Meyer withdrawn. You'll need his written consent. His £3,000.00 moves to refunds."
-const ITEM2 =
-  "Change who pays the platform fee to the company. Isla's £1,000.00 minimum blocks it: lower the minimum commitment (Deal settings) to £970.00, then apply and see each investor's new amount due."
-
-describe('end card "Try next" items 1 and 2 (guide v0.3 §3.2)', () => {
-  const finished = () => stateAt(STEPS.length, initialState(new Date('2026-10-20T12:00:00Z')))
-
-  it('TC-X-12 after the tour: three items in order, figures from the results; Take me to it only brings the control into focus', () => {
-    expect(tryNext(context(finished())).map((t) => [t.text, t.tab, t.target])).toEqual([
-      [ITEM1, 'rec', 'withdraw-c12'],
-      [ITEM2, 'alloc', 'fee-payer'],
-      ["Undo a confirmed payment to see 'Copy query'.", 'rec', 'undo-t03'],
-    ])
-    const storage = new MemoryStorage()
-    render(<App storage={storage} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    click('Finish')
-    const end = screen.getByTestId('tour-end')
-    const links = within(end).getAllByRole('button', { name: 'Take me to it' })
-    expect(links).toHaveLength(3)
-    const saved = () => storage.getItem(STORAGE_KEY)!.replace(/"log":.*$/, '')
-    const before = saved()
-    fireEvent.click(links[0])
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Mark Lucas Meyer withdrawn' }))
-    fireEvent.click(within(screen.getByTestId('tour-end')).getAllByRole('button', { name: 'Take me to it' })[1])
-    expect(screen.getByRole('tab', { name: /Allocation/, selected: true })).toBeTruthy()
-    expect(document.activeElement).toBe(within(screen.getByRole('region', { name: /Change who pays a fee/ })).getByLabelText('Fee'))
-    expect(saved()).toBe(before) // nothing changed
-    // doing item 1 makes the allocation out of date; item 2 stays on the card and its panel says why (guide §8 item 2)
-    fireEvent.click(within(screen.getByTestId('tour-end')).getAllByRole('button', { name: 'Take me to it' })[0])
-    click('Mark Lucas Meyer withdrawn')
-    fireEvent.click(screen.getByLabelText('Written consent from the investor received'))
-    click('Confirm withdrawal')
-    const end2 = screen.getByTestId('tour-end')
-    expect(end2.textContent).toContain('Change who pays the platform fee to the company.')
-    expect(end2.textContent).not.toContain('Mark Lucas Meyer withdrawn') // item 1 is done
-    fireEvent.click(within(end2).getAllByRole('button', { name: 'Take me to it' })[0])
-    expect(screen.getByTestId('fee-payer-block').textContent).toMatch(/out of date/)
-    expect(document.activeElement).toBe(screen.getByTestId('fee-payer-block')) // the reason, since the choices are disabled
-  })
-
-  it('TC-X-20 item 2 shows on the finished tour; not with an £80,000 cap, nor with James at £980 handed off again', () => {
-    const s = finished()
-    expect(tryNext(context(s)).map((t) => t.text)).toContain(ITEM2)
-    // with the minimum already at £970 the preview is not blocked: the short text, without the minimum part
-    const lowered = reducer(s, { type: 'setDeal', patch: { minimum: '970' } })
-    expect(tryNext(context(lowered)).find((t) => t.target === 'fee-payer')?.text).toBe(
-      "Change who pays the platform fee to the company, then apply and see each investor's new amount due.",
-    )
-    const capped = reducer(s, { type: 'setAllocation', patch: { cap: '80000' } })
-    expect(tryNext(context(capped)).map((t) => t.target)).not.toContain('fee-payer')
-    let james = reducer(s, { type: 'editCommitment', index: 9, rowId: 'c10', field: 'cashDue', value: '980' })
-    const d = deriveReconcile(james)
-    const o = reconcile(d.input!)
-    if (!o.ok) throw new Error('rec')
-    const h = handoffToAllocation(o.result)
-    if (!h.ok) throw new Error(h.reason)
-    james = reducer(james, { type: 'handoff', handoff: h.value })
-    expect(tryNext(context(james)).map((t) => t.target)).not.toContain('fee-payer')
-    // an investor table edited after the hand-off hides item 2 (an out-of-date allocation does not, guide §8 item 7)
-    const edited = reducer(s, { type: 'editInvestor', index: 0, rowId: s.allocation.investors[0].id, field: 'name', value: 'A' })
-    expect(tryNext(context(edited)).map((t) => t.target)).not.toContain('fee-payer')
-    // item 1 needs Lucas on the list, not withdrawn, with money received
-    const gone = reducer(s, { type: 'markWithdrawn', investorId: 'c12', on: '2026-10-16', consent: true })
-    expect(tryNext(context(gone)).map((t) => t.target)).not.toContain('withdraw-c12')
   })
 })

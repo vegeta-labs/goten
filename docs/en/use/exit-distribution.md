@@ -33,18 +33,20 @@ Switching between the two carry types clears the carry fields, so enter them aga
 
 ## What you should see
 
-For the sample deal, with £390,000 proceeds, £4,500 costs, 6 years, 20% carry, an 8% hurdle and 100% catch-up, **Step by step** shows:
+For the sample deal, with £180,000 proceeds, £1,500 costs, 5 years, 20% carry, an 8% hurdle and 100% catch-up, **Step by step** shows:
 
 | Step                      | To investors | To the lead |
 | ------------------------- | ------------ | ----------- |
 | Exit costs                | —            | —           |
-| Return of capital         | £100,395.00  | £0.00       |
-| Preferred return (hurdle) | £58,919.25   | £0.00       |
-| Lead catch-up             | £0.00        | £14,729.81  |
-| Carried interest split    | £169,164.75  | £42,291.19  |
-| Total                     | £328,479.00  | £57,021.00  |
+| Return of capital         | £45,000.00   | £0.00       |
+| Preferred return (hurdle) | £21,119.76   | £0.00       |
+| Lead catch-up             | £0.00        | £5,279.94   |
+| Carried interest split    | £85,680.24   | £21,420.06  |
+| Total                     | £151,800.00  | £26,700.00  |
 
-Carry comes to exactly 20% of the £285,105.00 profit. Each step shows why under **Why**.
+Carry comes to exactly 20% of the £133,500.00 profit. Each step shows why under **Why**. Son Goku gets £33,733.33, Yamcha £50,600.00, Krillin £16,866.67 and Tien £50,600.00.
+
+Switch the same exit to tiered carry, with 10% up to 2.00x, 20% up to 3.00x and 25% above, and the carry is £4,500 + £9,000 + £10,875 = £24,375.00. Investors get £154,125.00 between them, 3.43x each.
 
 When everyone has the same carry, investors share their total in proportion to the amount each invested. **Per investor** shows the amount invested, shares, **Distribution**, **Profit or loss** and **Multiple**. The multiple is distribution divided by amount invested and does not count entry fees.
 
@@ -65,7 +67,7 @@ Under **Carry payees**, click **Add payee** to split the carry between named peo
 
 ## Losses
 
-If proceeds after costs are less than the amount invested, investors take a loss and there is no carry. A loss is not an error. With £80,000 of proceeds in the sample, investors get £75,500.00 between them, 0.75x.
+If proceeds after costs are less than the amount invested, investors take a loss and there is no carry. A loss is not an error. With £30,000 of proceeds in the sample, the £28,500 left after costs is split by amount invested: Son Goku £6,333.33, Yamcha £9,500.00, Krillin £3,166.67 and Tien £9,500.00, 0.63x each.
 
 ## When it goes wrong
 

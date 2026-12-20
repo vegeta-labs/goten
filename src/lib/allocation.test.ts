@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { allocate, SEIS_BEFORE_EIS_NOTE, SEIS_EIS_HINT, type AllocationInput, type AllocationResult, type Fee } from './allocation'
 import { formatMicroShares, parsePercent, parsePrice } from './money'
 import { closingConfirmation, allocationCsv } from './exports'
-import { SAMPLE_CAP, SAMPLE_FEES, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } from './sample'
+import { SAMPLE_CAP, SAMPLE_FEES, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } from './northwind'
 
 const base: AllocationInput = { feeBasis: 'deducted', minimum: 0, cap: null, priceMicros: 1_000_000, fees: [], investors: [] }
 const inv = (id: string, received: number, scheme: 'none' | 'SEIS' | 'EIS' = 'none') => ({ id, name: id, received, scheme })

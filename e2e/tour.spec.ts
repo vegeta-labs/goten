@@ -1,6 +1,6 @@
-// Test Plan §4 E2E-05 (guided tour, docs/en/05_GUIDED_TOUR.md v0.2) and E2E-07 (375px, P1).
+// Test Plan §4 E2E-05 (guided tour on the Senzu sample, docs/en/05_GUIDED_TOUR.md v0.4) and E2E-07 (375px, P1).
 import { expect, test, type Page } from '@playwright/test'
-import { reviewSample, start, watchConsole } from './helpers'
+import { reviewSample, reviewTestDealN, startSample, startTestDealN, watchConsole } from './helpers'
 
 const card = (page: Page) => page.getByTestId('tour-card')
 
@@ -42,8 +42,8 @@ async function walkTour(page: Page) {
     await page.keyboard.press('Enter')
   }
   await expect(page.getByTestId('tour-end')).toBeVisible()
-  await expect(page.getByTestId('exit-totals')).toContainText('£57,021.00')
-  await expect(page.getByTestId('exit-totals')).toContainText('£328,479.00')
+  await expect(page.getByTestId('exit-totals')).toContainText('£26,700.00')
+  await expect(page.getByTestId('exit-totals')).toContainText('£151,800.00')
   expect(problems).toEqual([])
 }
 
@@ -64,27 +64,30 @@ test('E2E-05 step 10 demo cap is put back; Esc keeps the data and Resume returns
   await page.getByRole('button', { name: 'I understand — take the 3-minute tour' }).click()
   await card(page).getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }).click()
   await expect(card(page)).toContainText('Step 8 of 12')
-  await expect(page.getByTestId('alloc-totals')).toContainText('£100,395.00')
+  await expect(page.getByTestId('alloc-totals')).toContainText('Total invested£45,000.00')
   await card(page).getByRole('button', { name: 'Next' }).click()
   await card(page).getByRole('button', { name: 'Next' }).click()
   await expect(card(page)).toContainText('Step 10 of 12')
-  await card(page).getByRole('button', { name: 'Try a £80,000 cap' }).click()
-  await expect(page.getByTestId('blockers')).toContainText('Isla Campbell')
-  await expect(card(page)).toContainText('Next puts the cap back to £150,000.00')
+  await card(page).getByRole('button', { name: 'What if the cap were £30,000?' }).click()
+  // everyone is scaled back and nobody falls below the minimum, so nothing is blocked (Test Plan §3.1 W3)
+  await expect(page.getByTestId('alloc-totals')).toContainText('Total invested£30,000.00')
+  await expect(page.getByTestId('blockers')).toHaveCount(0)
+  await expect(card(page)).toContainText('Everyone is scaled back by the same share')
+  await expect(card(page)).toContainText('Next puts the cap back to £250,000.00')
   await card(page).getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByLabel('Round cap')).toHaveValue('150000.00')
-  await expect(page.getByTestId('alloc-totals')).toContainText('£100,395.00')
+  await expect(page.getByLabel('Round cap')).toHaveValue('250000.00')
+  await expect(page.getByTestId('alloc-totals')).toContainText('Total invested£45,000.00')
 
   await page.keyboard.press('Escape')
   await expect(card(page)).toHaveCount(0)
-  await expect(page.getByTestId('alloc-totals')).toContainText('£100,395.00')
+  await expect(page.getByTestId('alloc-totals')).toContainText('Total invested£45,000.00')
   await page.reload()
   await page.getByRole('button', { name: 'Resume tour (step 11 of 12)' }).click()
   await expect(card(page)).toContainText('Step 11 of 12')
 
   await card(page).getByRole('button', { name: 'Jump to Exit (steps 12–12)' }).click()
   await expect(card(page)).toContainText('Step 12 of 12')
-  await expect(page.getByTestId('exit-totals')).toContainText('£57,021.00')
+  await expect(page.getByTestId('exit-totals')).toContainText('£26,700.00')
 })
 
 test('E2E-05 a wrong decision during the tour is named and "Fix it for me" restores it', async ({ page }) => {
@@ -94,16 +97,16 @@ test('E2E-05 a wrong decision during the tour is named and "Fix it for me" resto
   await card(page).getByRole('button', { name: 'Do this for me' }).click()
   await card(page).getByRole('button', { name: 'Next' }).click()
   await expect(card(page)).toContainText('Step 3 of 12')
-  await page.getByLabel('Assign t05 to an investor').first().selectOption({ label: 'Ben Okafor (NW-002)' })
-  await expect(card(page)).toContainText('That booked £15,000.00 to Ben Okafor')
+  await page.getByLabel('Assign b04 to an investor').first().selectOption({ label: 'Tien (BU-QUEKC7)' })
+  await expect(card(page)).toContainText('That booked £4,000.00 to Tien')
   await card(page).getByRole('button', { name: 'Fix it for me' }).click()
-  await expect(card(page)).toContainText('Booked. Booked to investors is now £101,000.00.')
+  await expect(card(page)).toContainText('Done. The line stays in scope but counts for nobody: not booked is £6,340.00 in total.')
 })
 
 test.describe('375px', () => {
   test.use({ viewport: { width: 375, height: 760 } })
 
-  test('E2E-05 at 375px the S/EIS target of step 9 is visible above the drawer', async ({ page }) => {
+  test('E2E-05 at 375px the shares target of step 9 is visible above the drawer', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'I understand — take the 3-minute tour' }).click()
     await card(page).getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }).click()
@@ -113,7 +116,7 @@ test.describe('375px', () => {
   })
 
   test('E2E-07 at 375px the open module tab is scrolled into the tab bar (G3 M-11)', async ({ page }) => {
-    await start(page)
+    await startSample(page)
     await page.evaluate(() => window.scrollTo(0, 400))
     for (const name of [/Exit distribution/, /Allocation/, /Reconciliation/, 'Deal settings', /Exit distribution/]) {
       const tab = page.getByRole('tab', { name })
@@ -168,7 +171,7 @@ test.describe('375px', () => {
   })
 
   test('E2E-07 at 375px the theme choice is at the foot of the page, 44px tall, and the header has no breadcrumb (R-X-04)', async ({ page }) => {
-    await start(page)
+    await startSample(page)
     await expect(page.locator('header.top').getByRole('group', { name: 'Theme' })).toHaveCount(0)
     await expect(page.locator('.crumb')).toBeHidden()
     await expect(page.locator('.side-actions').getByRole('button', { name: 'Load sample deal' })).toBeVisible()
@@ -188,7 +191,7 @@ test.describe('375px', () => {
   test('E2E-07 at 375px the Load sample deal confirmation takes the focus and gives it back, and keeps it when the phone turns (R-X-01.3)', async ({
     page,
   }) => {
-    await start(page)
+    await startSample(page)
     await reviewSample(page) // something to lose, so Load sample deal asks first
     const load = page.locator('.side-actions').getByRole('button', { name: 'Load sample deal' })
     await load.click()
@@ -202,7 +205,7 @@ test.describe('375px', () => {
   })
 
   test('E2E-07 at 375px each waterfall step gives its reason under its name, with no sideways scroll in the table', async ({ page }) => {
-    await start(page)
+    await startSample(page)
     await reviewSample(page)
     await page.getByRole('button', { name: 'Hand off to allocation' }).click()
     await page.getByRole('button', { name: 'Hand off to exit distribution' }).click()
@@ -212,26 +215,28 @@ test.describe('375px', () => {
     expect(await steps.evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0)
   })
 
-  test('E2E-07 at 375px the M-01 to M-07 operations work without horizontal page scroll (P1)', async ({ page }) => {
+  test('E2E-07 at 375px the M-01 to M-07 operations work on the sample Senzu without horizontal page scroll (P1)', async ({ page }) => {
     const problems = watchConsole(page)
-    await start(page)
+    await startSample(page)
     const noPageScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-    await expect(page.getByTestId('rec-totals')).toContainText('£114,840.00') // M-01
+    await expect(page.getByTestId('rec-totals')).toContainText('£52,240.00') // M-01
+    await expect(page.getByTestId('rec-totals')).toContainText('£35,700.00')
     await noPageScroll()
     await reviewSample(page) // M-02
-    await expect(page.getByTestId('rec-totals')).toContainText('£108,500.00')
+    await expect(page.getByTestId('rec-totals')).toContainText('£45,900.00')
     await expect(page.locator('.check-list li:not(.pass)')).toHaveCount(0)
     await page.getByRole('button', { name: 'Hand off to allocation' }).click() // M-03
-    await expect(page.getByTestId('alloc-totals')).toContainText('£98,895.00')
-    await expect(page.locator('[data-investor="Amelia Hart"]')).toContainText('4,018 shares / £9,698.24')
-    await expect(page.locator('[data-investor="David Kim"]')).toContainText('£1,940.00')
-    await expect(page.locator('[data-investor="Isla Campbell"]')).toContainText('£970.00')
+    await expect(page.getByTestId('alloc-totals')).toContainText('Wire to company£45,000.00')
+    await expect(page.getByTestId('alloc-totals')).toContainText('Pro-rata platform fee (the lead)£2,250.00')
+    await expect(page.locator('[data-investor="Son Goku"]')).toContainText('6666.666666')
+    await expect(page.locator('[data-investor="Yamcha"]')).toContainText('£15,000.00')
     await expect(page.locator('.check-list li.fail')).toHaveCount(0)
     await noPageScroll()
-    await page.getByLabel('Round cap').fill('80000') // M-04
+    await page.getByLabel('Round cap').fill('30000') // M-04: scaled back, nobody below the minimum (Test Plan §3.1 W3)
     await page.getByLabel('Round cap').press('Enter')
-    await expect(page.getByTestId('blockers')).toContainText('Isla Campbell')
-    await page.getByLabel('Round cap').fill('150000')
+    await expect(page.getByTestId('alloc-totals')).toContainText('Total invested£30,000.00')
+    await expect(page.getByTestId('blockers')).toHaveCount(0)
+    await page.getByLabel('Round cap').fill('250000')
     await page.getByLabel('Round cap').press('Enter')
     await page.getByRole('tab', { name: 'Deal settings' }).click() // M-05
     await expect(page.getByTestId('holding-structure')).toBeVisible()
@@ -239,10 +244,11 @@ test.describe('375px', () => {
     await page.getByLabel('Share price').fill('abc') // M-06
     await page.getByLabel('Share price').press('Enter')
     await expect(page.getByTestId('checks-status')).toContainText('Unavailable')
-    await page.getByLabel('Share price').fill('2.4137')
+    await page.getByLabel('Share price').fill('1.50')
     await page.getByLabel('Share price').press('Enter')
     await page.getByRole('button', { name: 'Hand off to exit distribution' }).click() // M-07
-    await expect(page.getByTestId('exit-totals')).toContainText('£57,021.00')
+    await expect(page.getByTestId('exit-totals')).toContainText('£26,700.00')
+    await expect(page.getByTestId('exit-totals')).toContainText('£151,800.00')
     await page.getByLabel(/Tiered/).check()
     await page.getByRole('button', { name: 'Add tier' }).click()
     await page.getByLabel('Tier 1 up to multiple').fill('3')
@@ -254,6 +260,19 @@ test.describe('375px', () => {
     await expect(steps).toContainText('Profit above 3.00x')
     await expect(steps).toContainText('carry on the profit in this band only')
     await noPageScroll()
+    expect(problems).toEqual([])
+  })
+
+  test('E2E-07 at 375px M-04 on test deal N: a £80,000 cap blocks the allocation and names who falls below the minimum', async ({ page }) => {
+    const problems = watchConsole(page)
+    await startTestDealN(page)
+    await reviewTestDealN(page)
+    await page.getByRole('button', { name: 'Hand off to allocation' }).click()
+    await expect(page.getByTestId('alloc-totals')).toContainText('£98,895.00')
+    await page.getByLabel('Round cap').fill('80000')
+    await page.getByLabel('Round cap').press('Enter')
+    await expect(page.getByTestId('blockers')).toContainText('Isla Campbell')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     expect(problems).toEqual([])
   })
 })
@@ -279,17 +298,17 @@ for (const viewport of [undefined, { width: 375, height: 800 }]) {
       const links = end.getByRole('button', { name: 'Take me to it' })
       await expect(links).toHaveCount(3)
       await links.nth(0).click()
-      await expect(page.getByRole('button', { name: 'Mark Lucas Meyer withdrawn' })).toBeFocused()
+      await expect(page.getByRole('button', { name: 'Mark Krillin withdrawn' })).toBeFocused()
       await focusedInView(page, 'item 1')
       await links.nth(1).click()
       await expect(page.locator('[data-tour="fee-payer"] select').first()).toBeFocused()
       await focusedInView(page, 'item 2')
       await links.nth(2).click()
-      await expect(page.getByRole('button', { name: 'Undo decision on t03' })).toBeFocused()
+      await expect(page.getByRole('button', { name: 'Undo decision on b03' })).toBeFocused()
       await focusedInView(page, 'item 3')
       // do item 1: item 2 stays, and now lands on the reason the panel is unavailable (Codex M6 r2 #1)
       await links.nth(0).click()
-      await page.getByRole('button', { name: 'Mark Lucas Meyer withdrawn' }).click()
+      await page.getByRole('button', { name: 'Mark Krillin withdrawn' }).click()
       await page.getByLabel('Written consent from the investor received').check()
       await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
       await end.getByRole('button', { name: 'Take me to it' }).first().click()

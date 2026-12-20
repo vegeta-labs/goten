@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import App from './App'
 
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
+
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()
   get length() {
@@ -111,19 +114,6 @@ describe('out-of-date pages cannot send figures on (R-X-07)', () => {
     expect(['Export holdings CSV', 'Export distribution CSV'].map((n) => button(n).disabled)).toEqual([true, true])
     expect(screen.queryByRole('button', { name: /^Hand off again/ })).toBeNull()
     expect(document.body.textContent).toContain('Resolve the allocation first, then hand off again.')
-  })
-
-  it('TC-ALL-50 the tour does not hand on past an edit that is still being typed', () => {
-    render(<App storage={new MemoryStorage()} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Allocation (steps 8–11)' }))
-    click('Next')
-    click('Next')
-    click('Next')
-    fireEvent.change(screen.getByLabelText('Round cap'), { target: { value: '80000' } }) // typed, not yet committed
-    click('Do this for me')
-    expect(screen.getByTestId('tour-card').textContent).not.toContain('Handed off')
-    expect(screen.getByRole('button', { name: 'Do this for me' })).toBeTruthy()
   })
 
   it('TC-DIS-32 out of date: both exit exports are off and the page says why; a new hand-off brings them back', () => {

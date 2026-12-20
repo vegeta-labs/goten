@@ -19,8 +19,12 @@ export interface FeePayerInput {
   fees: Fee[]
   feeId: string
   to: FeePayer
-  /** the scope: investors not withdrawn and in the current allocation snapshot; cash due as on the investor list */
-  investors: { id: string; name: string; cashDue: number; scheme: TaxScheme; reference?: string }[]
+  /**
+   * the scope: investors not withdrawn and in the current allocation snapshot; cash due as on the investor list.
+   * `received` (v0.9.2, R-ALL-12.3): net received in reconciliation, so the button counts only money that actually goes
+   * back; left out, the investor counts as paid in full (every lower amount due is a refund, as before v0.9.2)
+   */
+  investors: { id: string; name: string; cashDue: number; scheme: TaxScheme; reference?: string; received?: number }[]
   /** a change already applied, re-checked against the current settings (C-ALL-11): step 3 only, with its T_i and N_i */
   applied?: { targets: Record<string, number>; newCashDue: Record<string, number> }
 }
@@ -57,8 +61,10 @@ export interface FeePayerRow {
   /** T_i, or null when not participating */
   target: number | null
   newDue: number
-  /** newDue − currentDue: > 0 top-up, < 0 refund */
+  /** newDue − currentDue: > 0 top-up, < 0 the amount due drops */
   difference: number
+  /** v0.9.2: the refund the change creates, max(0, R − N) − max(0, R − current), never below 0 (R = net received) */
+  refund: number
   participatingAfter: boolean
   investedAfter: number
 }
@@ -96,7 +102,7 @@ const BEFORE_TEXT: Record<AllocationResult['blockers'][number]['code'], string> 
 }
 export const OVER_CAP_TEXT = 'The round is over the cap — resolve the scale-back first'
 
-/** R-ALL-12.3, fixed wording: "Apply: 0 top-ups totalling £0.00 · 12 refunds totalling £3,720.00". */
+/** R-ALL-12.3, fixed wording: "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00" (refunds: only money actually paid back, v0.9.2). */
 export function applyLabel(p: Pick<FeePayerPreview, 'totals'>, currency: Currency): string {
   const m = (x: number) => formatMoney(x, currency)
   return `Apply: ${p.totals.topUps} top-ups totalling ${m(p.totals.topUpTotal)} · ${p.totals.refunds} refunds totalling ${m(p.totals.refundTotal)}`
@@ -148,6 +154,9 @@ export function previewFeePayerChange(x: FeePayerInput): Outcome<FeePayerPreview
   const from = fee[0].payer
   if (!x.applied && from === x.to) return input('Fee payer change', 'choose a payer other than the current one')
   if (!['investors', 'company', 'lead'].includes(x.to)) return input('Fee payer change', 'choose investors, the company or the lead')
+  // v0.9.2: net received, when given, is whole minor units (it may be negative after refunds, C-REC-4)
+  if (x.investors.some((v) => v.received !== undefined && !Number.isSafeInteger(v.received)))
+    return input('Fee payer change', 'net received must be a whole amount in minor units')
   const feesAfter = x.fees.map((f) => (f.id === x.feeId ? { ...f, payer: x.to } : f))
   const base = { feeBasis: x.feeBasis, minimum: x.minimum, cap: x.cap, priceMicros: x.priceMicros, instrument: x.instrument, platformFee: x.platformFee ?? null }
   // Fees' must pass the same input checks as any fee table (e.g. investor % fees deducted from the wire stay under 100%)
@@ -241,6 +250,7 @@ function finishPreview(
   const after = new Map((r3?.rows ?? []).map((r) => [r.id, r]))
   const rows: FeePayerRow[] = x.investors.map((v) => {
     const N = computed ? newDue.get(v.id)! : v.cashDue
+    const R = v.received ?? v.cashDue
     const a = after.get(v.id)
     return {
       id: v.id,
@@ -251,13 +261,14 @@ function finishPreview(
       target: target.get(v.id) ?? null,
       newDue: N,
       difference: N - v.cashDue,
+      refund: Math.max(0, Math.max(0, R - N) - Math.max(0, R - v.cashDue)),
       participatingAfter: a?.participating ?? false,
       investedAfter: a?.invested ?? 0,
     }
   })
   const diffs = computed ? rows.map((r) => r.difference) : []
   const ups = diffs.filter((d) => d > 0)
-  const downs = diffs.filter((d) => d < 0)
+  const refunds = computed ? rows.map((r) => r.refund).filter((d) => d > 0) : []
   const feeLabel = x.fees.find((f) => f.id === x.feeId)!.label
   const preview: FeePayerPreview = {
     computed,
@@ -272,8 +283,9 @@ function finishPreview(
       difference: sumExact(diffs),
       topUps: ups.length,
       topUpTotal: sumExact(ups),
-      refunds: downs.length,
-      refundTotal: 0 - sumExact(downs), // not -sum: no refunds is 0, never -0
+      // v0.9.2 (R-ALL-12.3): only money that actually goes back; a lower amount due on money not yet paid is no refund
+      refunds: refunds.length,
+      refundTotal: sumExact(refunds),
     },
     feeLabel,
     from,
@@ -285,8 +297,8 @@ function finishPreview(
     {
       id: 'fee-payer-totals',
       kind: 'invariant',
-      label: 'New cash due = current cash due + top-ups − refunds',
-      pass: preview.totals.newDue === preview.totals.currentDue + preview.totals.topUpTotal - preview.totals.refundTotal,
+      label: 'New cash due = current cash due + the differences',
+      pass: preview.totals.newDue === preview.totals.currentDue + preview.totals.difference,
     },
   ]
   if (checks.some((c) => !c.pass)) return { ok: false, errors: [{ where: 'internal', message: 'A self-check failed. Please report this; no figures are shown.' }], internal: checks }

@@ -1,12 +1,15 @@
 // PRD v0.8 (Test Plan E2E-08, 〔M5〕): messages are copied, never sent; the activity log shows what was done.
 import { expect, test, type Request } from '@playwright/test'
-import { reviewSample, row, start, watchConsole } from './helpers'
+import { reviewTestDealN, row, startTestDealN, watchConsole } from './helpers'
 
-test('E2E-08 copy a chase message, undo t03 and copy the query, see both in the activity log; copying makes no request', async ({ page, context }) => {
+test('E2E-08 test deal N: copy a chase message, undo t03 and copy the query, see both in the activity log; copying makes no request', async ({
+  page,
+  context,
+}) => {
   const problems = watchConsole(page)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await start(page)
-  await reviewSample(page)
+  await startTestDealN(page)
+  await reviewTestDealN(page)
   const requests: Request[] = []
   context.on('request', (r) => requests.push(r))
 
@@ -34,10 +37,10 @@ test('E2E-08 copy a chase message, undo t03 and copy the query, see both in the 
   expect(problems).toEqual([])
 })
 
-test('E2E-09 withdraw Lucas, move the platform fee to the company at a £970 minimum, see the adjustment, then reverse it', async ({ page }) => {
+test('E2E-09 test deal N: withdraw Lucas, move the platform fee to the company at a £970 minimum, see the adjustment, then reverse it', async ({ page }) => {
   const problems = watchConsole(page)
-  await start(page)
-  await reviewSample(page)
+  await startTestDealN(page)
+  await reviewTestDealN(page)
   const status = (id: string) => page.locator(`[data-status="${id}"]`)
 
   await page.getByRole('button', { name: 'Mark Lucas Meyer withdrawn' }).click()
@@ -56,7 +59,7 @@ test('E2E-09 withdraw Lucas, move the platform fee to the company at a £970 min
   await expect(page.getByTestId('excess')).toContainText('Lucas Meyer: £3,000.00 (withdrawn before closing)')
 
   const panel = page.getByRole('region', { name: /Change who pays a fee/ })
-  await expect(panel.getByRole('button', { name: /^Apply:/ })).toHaveText('Apply: 0 top-ups totalling £0.00 · 11 refunds totalling £3,630.00')
+  await expect(panel.getByRole('button', { name: /^Apply:/ })).toHaveText('Apply: 0 top-ups totalling £0.00 · 9 refunds totalling £2,955.00') // R-ALL-12.3 v0.9.2: David and James are still short, Lucas withdrawn
   await panel.getByLabel('Consent evidence received').check()
   await panel.getByRole('button', { name: /^Apply:/ }).click()
   await expect(page.getByTestId('stale')).toBeVisible()
@@ -79,7 +82,7 @@ test('E2E-09 withdraw Lucas, move the platform fee to the company at a £970 min
 test('E2E-09 375px: the manual-copy box and the withdraw form open wholly in view, at once', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 })
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
-  await start(page)
+  await startTestDealN(page)
   const inView = async (name: string, el: ReturnType<typeof page.getByRole>) => {
     const b = (await el.boundingBox())!
     expect([name, b.x >= 0, b.x + b.width <= 375, b.y >= 0, b.y + b.height <= 740]).toEqual([name, true, true, true, true])
@@ -99,15 +102,15 @@ test('E2E-09 375px: the manual-copy box and the withdraw form open wholly in vie
   await inView('confirm button', page.getByRole('button', { name: 'Confirm withdrawal' }))
 })
 
-test('E2E-10 an import that would void data, and loading the sample over it, both ask first; cancel keeps everything', async ({ page }) => {
+test('E2E-10 test deal N: an import that would void data, and loading the sample over it, both ask first; cancel keeps everything', async ({ page }) => {
   const problems = watchConsole(page)
   let browserDialogs = 0
   page.on('dialog', (d) => {
     browserDialogs++
     void d.dismiss()
   })
-  await start(page)
-  await reviewSample(page)
+  await startTestDealN(page)
+  await reviewTestDealN(page)
   await page.getByRole('button', { name: 'Mark Lucas Meyer withdrawn' }).click()
   await page.getByLabel('Written consent from the investor received').check()
   await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
@@ -129,7 +132,10 @@ test('E2E-10 an import that would void data, and loading the sample over it, bot
   await expect(page.getByText('Nothing to review.')).toBeVisible()
   await page.getByRole('button', { name: 'Load sample deal' }).click()
   await page.getByRole('button', { name: 'Replace with sample' }).click()
-  await expect(page.getByRole('button', { name: 'Confirm Chloe Martin' })).toBeVisible()
+  // the built-in sample is Senzu, not yet reviewed (Test Plan §4 E2E-10)
+  await expect(page.getByTestId('deal-name')).toHaveText('Senzu Labs round')
+  await expect(page.getByRole('button', { name: 'Confirm Son Goku' })).toBeVisible()
+  await expect(page.getByText(/^Investors \(4\)$/)).toBeVisible()
 
   expect(browserDialogs).toBe(0)
   expect(problems).toEqual([])

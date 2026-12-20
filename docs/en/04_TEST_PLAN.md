@@ -1,4 +1,4 @@
-English snapshot of docs/04_TEST_PLAN.md (Chinese, source of truth) at release v1.0.0, translated on 2026-10-20, updated at v1.1.0 on 2026-10-21, for v1.1.1 on 2026-10-23 for the v0.8 documents on 2026-10-25 and for the v0.9 documents on 2026-11-25. Checked against the Chinese source on 2026-11-25.
+English snapshot of docs/04_TEST_PLAN.md (Chinese, source of truth) at release v1.0.0, translated on 2026-10-20, updated at v1.1.0 on 2026-10-21, for v1.1.1 on 2026-10-23 for the v0.8 documents on 2026-10-25 for the v0.9 documents on 2026-11-25 and for v0.9.2 on 2026-12-20. Checked against the Chinese source on 2026-12-20.
 
 The scripts that check test coverage read the Chinese file; this English file is for reading.
 
@@ -6,6 +6,9 @@ The scripts that check test coverage read the Chinese file; this English file is
 
 Version v0.8 (last revised 2026-10-25; based on PRD v0.8, passed 3 rounds of Codex review, approved by the owner 2026-10-25) · 2026-10-17 · Status: **Approved (2026-10-17)** · Based on: PRD v0.7
 
+- v0.9.2 addendum (2026-12-21, website plan 50 §4 education articles, agreed by the three sessions): §3.1 adds W8 escrow and W9 a link with no cash fee; TC-S-06 now covers W1–W9. Frozen figures only; no rule or engine change.
+- v0.9.1 → v0.9.2 (2026-12-20, website plan 50; the owner agreed to the PRD decision 16 note): the built-in sample is now the Senzu Labs round that the three modules share (§3, §3.1 what-ifs); the former Northwind sample becomes test deal N (§3b), which the cases in §2 that say "sample" refer to, with every expected value unchanged; E2E-01a/01b/05 and M-01 to M-04, M-07 now use Senzu; adds §2.7, cases TC-S-01 to TC-S-12 (〔M8〕, including the three files in `fixtures/senzu/`).
+- v0.9 → v0.9.1 (2026-12-12, wording): TC-J-44 gains one case: an investor outside the allocation with no name in `bookkeeping` (format §2.2 wording aligned: everyone in a hand-off needs a name; the code and its test have done so since M7, Codex M7 round 2 #5).
 - v0.8.3 → v0.9 (2026-11-25; the owner said "approve the documents" after review): adds §2.6, the decision J cases TC-J-01 to TC-J-62, E2E-12, E2E-13, M-14 (all 〔M7〕; M7 added to the milestone tables of the check scripts; PRD v0.9 decision 16). Claude rechecked each hand-worked figure, and Codex recalculated them during review.
 - v0.8.2 → v0.8.3 (2026-11-10): E2E-05 and E2E-07 gain three 375px checks (from a real-phone report): the tour end card's buttons are in view without scrolling and the card folds; the theme choice is at the foot of the page, 44px tall, and the header has no breadcrumb; on the exit page each step's reason sits under its name and the table needs no sideways scroll.
 - v0.8.1 → v0.8.2 (2026-11-09): adds TC-REC-58, TC-ALL-50 to 52, TC-DIS-32 (PRD v0.8.9), milestone 〔M6〕; the TC-ALL-42 reminder text, the sample's checks after review and M-02 are updated to match.
@@ -32,6 +35,8 @@ Version v0.8 (last revised 2026-10-25; based on PRD v0.8, passed 3 rounds of Cod
 | Manual acceptance | Owner | §5 | PRs check only the relevant items; releases check all |
 
 ## 2. Cases (unit test names start with the ID)
+
+**"Sample"**: a case in §2 that says "sample" or "sample deal" without naming Senzu means test deal N in §3b (Northwind, the built-in sample up to v1.5.x); its expected values are unchanged; UI tests load it in a test-only way (§3b).
 
 Amounts are GBP by default. Unless stated: share price £1.00, no minimum, no cap, SPV nominee, fees "deducted from payment".
 **Due milestone**: cases in §2.1–§2.4 are due at **M1** by default (engine and parsing layer); cases tagged 〔M2〕/〔M3〕 depend on the UI and are only required to run from that milestone.
@@ -216,7 +221,7 @@ Unless stated: fixed mode; k 20%; h 0; c 0; exit costs 0; n 5; capital A £60,00
 
 ### 2.5 v0.8: chase and query messages, activity log, withdrawal, fee payer change (PRD v0.8, decision 11)
 
-Due milestones: 〔M5〕 = the first v0.8 PR (chasing payments: R-REC-10, R-X-08, R-X-01.2); 〔M6〕 = the second PR (changes before closing: R-REC-11, R-REC-12, R-ALL-12). "Sample" means the sample deal (§3: deadline 2026-10-16, minimum £1,000, 3% platform fee paid by investors and deducted from the payment, £1,500 legal fee paid by the company, cap £150,000); "after review" means after confirming t03, t05, t12 and rejecting t11, t14. Time comes from a fixed clock injected by the test, never from the system clock.
+Due milestones: 〔M5〕 = the first v0.8 PR (chasing payments: R-REC-10, R-X-08, R-X-01.2); 〔M6〕 = the second PR (changes before closing: R-REC-11, R-REC-12, R-ALL-12). "Sample" means test deal N (§3b: deadline 2026-10-16, minimum £1,000, 3% platform fee paid by investors and deducted from the payment, £1,500 legal fee paid by the company, cap £150,000); "after review" means after confirming t03, t05, t12 and rejecting t11, t14. Time comes from a fixed clock injected by the test, never from the system clock.
 
 | ID | Covers | Input | Expected |
 |---|---|---|---|
@@ -232,8 +237,8 @@ Due milestones: 〔M5〕 = the first v0.8 PR (chasing payments: R-REC-10, R-X-08
 | TC-X-09 〔M5〕 | R-X-08.2, §5.5 | Export the activity log CSV; "Clear all data"; then "Load sample" | The header is exactly `seq,time,initials,event,investor_id,investor_name,transaction_id,amount,detail,currency`; text columns are escaped per I-09; the export writes a `log_exported` entry; after clearing the log is empty; after loading the sample there is only one `sample_loaded` entry |
 | TC-X-10 〔M5〕 | Saving in the browser | Saved data in the v1.1.1 format (no log, withdrawal or fee payer change fields) | Loads normally with the new fields empty; deal data intact |
 | TC-X-11 〔M5〕 | R-X-01.2, C-X-1 | The tour script; "Do this for me" all the way to the end; then jump back to chapter 1 and walk it again | Still 12 steps; step 6 has one extra sentence introducing "Copy message", step 2 is unchanged; the end card has the Activity log sentence and "Try next" item 3 (undo a decision to see Copy query), and its links open the pages and controls given in the guided tour design v0.3; the log has every decision the tour made, with detail `guided tour`; after jumping back the log starts again from `sample_loaded`, with no duplicates |
-| TC-X-12 〔M6〕 | R-X-01.2 | The tour end card; the withdrawal and fee payer change panels | "Try next" items 1 and 2 appear with the wording of the guided tour design v0.3, amounts read from the calculation results (£3,000.00, £1,000.00, £970.00); the links only take you to the control and change no data; each panel has one sentence of explanation |
-| TC-X-20 〔M6〕 | R-X-01.2 end card item 2 | After finishing the tour: ① no change; ② change the cap to £80,000; ③ change James Whitfield's amount due to £980 and carry again | ① item 2 shows, including "lower the minimum commitment (Deal settings) to £970.00"; ② and ③ do not show item 2 (in ③ the preview computed separately with minimum £970 is still blocked: James's step 1 T = £950.60, and in step 3 £950.60 < £970 so he is excluded) |
+| TC-X-12 〔M6〕 | R-X-01.2 | The tour end card; the withdrawal and fee payer change panels | The three "Try next" items appear in order with the wording of the guided tour design v0.4, amounts read from the calculation results: item 1 "What if Krillin withdrew? Mark Krillin withdrawn — you'll need the investor's written consent. The £5,100.00 paid moves to refunds.", item 2 "What if the company paid the 2% Lead fee? Change who pays it to the company: Son Goku's amount due drops from £10,200.00 to £10,000.00, so the £200.00 already paid becomes a refund.", item 3 undo a confirmed payment; the links only take you to the control and change no data; each panel has one sentence of explanation (v0.9.2: rewritten for the Senzu sample) |
+| TC-X-20 〔M6〕 | R-X-01.2 end card item 2 | After finishing the tour: ① no change; ② raise the amount due of Son Goku, Krillin and Tien by £1,000 each (still short after the change, so nobody gets a refund); ③ change the cap to £30,000; ④ change the minimum to £5,001; ⑤ edit the investor table after the hand-off | ① the full text above shows; ② the short text "What if the company paid the 2% Lead fee? Change who pays it to the company, then apply and see each investor's new amount due." shows; ③ and ④ the preview cannot apply, so item 2 does not show; ⑤ item 2 does not show (v0.9.2: v0.4 dropped the "lower the minimum" sentence; rewritten for the Senzu sample) |
 | TC-REC-47 〔M6〕 | C-REC-7, R-REC-11.2 | After review, mark Lucas Meyer (received £3,000) as withdrawn (consent ticked, date defaults to 2026-10-16) | Status Withdrawn; not on the chase list; after carrying into allocation Lucas is not in it; pending refunds include Lucas £3,000.00 with reason `Withdrawn`; total due is £3,000.00 lower; the summary shows "Withdrawn: 1 investor, £3,000.00 to refund"; new check: pending refunds total = £3,000.00 + Hugo's overpayment £5,000.00 = £8,000.00 |
 | TC-REC-48 〔M6〕 | R-REC-11.1 | Click confirm without ticking consent; withdrawal date `31/02/2026`; undo after marking | The first two cannot be marked and say why; after undo back to Paid in full; the log has `withdrawn` then `withdrawal_undone` |
 | TC-REC-49 〔M6〕 | C-REC-7 voiding | After Lucas withdraws: ① change his name, email and amount due; ② change his payment reference; ③ delete him; ④ replace the whole roster by import with Lucas's ID and reference unchanged | ① and ④ keep the withdrawal; ② and ③ void it and log `withdrawal_voided` (with the reason) |
@@ -276,6 +281,7 @@ Due milestones: 〔M5〕 = the first v0.8 PR (chasing payments: R-REC-10, R-X-08
 | TC-ALL-50 〔M6〕 | R-X-07, R-ALL-10, R-ALL-11 | After review carry the sample into allocation, then into exit; change one item in reconciliation so the allocation is out of date; carry again; another time use the tour's "Do this for me" to hand on to exit while the allocation is out of date | While out of date "Copy closing confirmation", "Export allocation CSV" and "Hand off to exit distribution" are disabled and the page says to carry again; the exit page shows out of date too, both exports are disabled, it has no "Hand off again" button and says to deal with the allocation first; after carrying again all three work; the tour does not hand on |
 | TC-ALL-51 〔M6〕 | R-ALL-12.3, C-ALL-11 | Continue from TC-ALL-36 after applying: ① do not carry again; ② carry again; ③ reverse and do not carry again; ④ carry again; ⑤ with a change on record and carried again, change a bank line so the allocation is out of date | ① ③ ⑤ no refund list, result, checks or confirmation, and the page says why; ② total invested £100,455.00, company-paid fees £4,513.65, wire to company £95,941.35, Amelia invests £9,700.00; ④ total invested £100,395.00, wire to company £98,895.00 |
 | TC-ALL-52 〔M6〕 | R-ALL-10 | Copy the confirmation, see "Copied to the clipboard.", then: ① set the cap to £80,000 so a blocker appears; ② another time change the share price so the confirmation changes; ③ another time make the allocation out of date; ④ a failed copy shows "Could not copy…", then a blocker appears | The message goes each time; it does not come back by itself once the blocker is resolved, the text must be copied again |
+| TC-ALL-53 〔M8〕 | R-ALL-12.3 (v0.9.2) | The confirm button counts as refunds only money actually paid back: ① the Senzu sample reviewed and handed off, Lead fee moved to the company; ② test deal N reviewed, minimum £970, platform fee moved to the company; ③ an investor who had already overpaid (the whole drop adds to the refund); ④ an investor who paid only part and still has not paid in full after the drop (not counted); ⑤ an investor who paid part and is overpaid after the drop (only the excess counts) | ① "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00"; ② "Apply: 0 top-ups totalling £0.00 · 10 refunds totalling £3,045.00"; ③ the whole drop is counted; ④ not counted; ⑤ R − the new amount due is counted; with no reconciliation data the investor counts as paid in full (as in v0.9.1) |
 | TC-DIS-32 〔M6〕 | R-X-07 | After carrying into exit, change the allocation share price so the exit is out of date; carry again; another time import holdings directly | While out of date "Export holdings CSV" and "Export distribution CSV" are disabled and the page says to carry again; after carrying again they work; imported holdings are not out of date and are unaffected |
 | TC-X-21 〔M6〕 | R-X-01.3 | Click Load sample deal on a fresh page; click it again (pure sample) | No question, it loads at once |
 | TC-X-22 〔M6〕 | R-X-01.3 | Click Load sample deal with investors, bank lines, decisions or inputs on the page; click Cancel; then Replace with sample | The exact question, focus on Cancel; cancel changes nothing; confirming gives the same result as the direct load, focus returns to the button |
@@ -332,7 +338,7 @@ Every row is tagged 〔M7〕. Amounts in £; unless stated otherwise the fee bas
 | TC-J-41 〔M7〕 | C-ALL-12 hash | The test vectors of the format file | Canonical JSON bytes and `sha256:` values character-for-character the same as the vector file |
 | TC-J-42 〔M7〕 | C-ALL-12 engine version | Request `engine` = `goten-rules/0.8` | Import error "This request needs engine goten-rules/0.8; this copy of Goten runs goten-rules/0.9" |
 | TC-J-43 〔M7〕 | C-ALL-12 hash mismatch | Change one investor's `allocation_amount` in a vector request without changing the hash; also: change only a name in `bookkeeping` | The first: import error "The file was changed after it was exported"; the second: imported, with the new name |
-| TC-J-44 〔M7〕 | Format file §2, §5 | An investor with `decision = refund` carries `terms`; an `allocate` investor has no name in `bookkeeping`; `equity` without a share price; `convertible` with a share price; duplicate `order`; `order` out of sequence; an extra unknown field `vat`; a duplicate key; a lone surrogate character; `minimum` missing; `null` used for `cap`; currency EUR while the deal is GBP | Each one rejects the whole file and lists all errors |
+| TC-J-44 〔M7〕 | Format file §2, §5 | An investor with `decision = refund` carries `terms`; an `allocate` investor has no name in `bookkeeping`; an investor outside the allocation (such as `refund`) has no name in `bookkeeping`; `equity` without a share price; `convertible` with a share price; duplicate `order`; `order` out of sequence; an extra unknown field `vat`; a duplicate key; a lone surrogate character; `minimum` missing; `null` used for `cap`; currency EUR while the deal is GBP | Each one rejects the whole file and lists all errors |
 | TC-J-45 〔M7〕 | Format file §3 | The two investors of TC-J-09 made into a request (A due £104,000, B £100,000); import, then export the result | `target` 10000000 / 9600000, `own_fee` 400000 / 400000, `platform_fee_share` 250000 / 240000, `invested` 9750000 / 9360000, `refund` 0 / 0; `handoff_id`, `engine`, `projection_hash` the same as the request; for each investor `allocation_amount` = `target` + `own_fee` + `refund` |
 | TC-J-46 〔M7〕 | R-ALL-14, C-ALL-12 | After importing a request: change the reconciliation list (no out of date); reload the page; change the cap, then change it back to the original value; reload; import the request again; change the deal currency | After changing the reconciliation list the allocation does not show "Out of date" and can still export; after the first reload the exported result is character-for-character the same as TC-J-45; after changing the cap "Export result" is disabled with the reason (still disabled after changing it back), and still disabled after reload; available again after importing again; disabled after changing the currency |
 | TC-J-47 〔M7〕 | C-X-1 | Import a request, export the result, change the platform fee payer from investors to company | Logs in order `handoff_request_imported`, `handoff_result_exported` (detail has the hand-off ID and the first 12 hex characters after `sha256:`), `platform_fee_payer_changed` (investors → company) |
@@ -358,7 +364,95 @@ End to end (〔M7〕):
 
 Manual acceptance (M-14): with a home-made Bulma-style list (4 investors: added on top 4%, deducted from the payment fixed £250, no fees, refund only closed), go through reconciliation, allocation (platform fee minimum £4,000) and exit (the three investors in the exit with carry 20% / 0% / 10%, two payees), and check every figure in the confirmation and the three export files.
 
-## 3. Sample deal (v0.2 conventions, for freezing)
+### 2.7 v0.9.2: the built-in Senzu sample (website plan 50, PRD decision 16 note)
+
+Due milestone 〔M8〕. Figures in §3 and §3.1; time comes from a fixed clock injected by the test, 2026-11-13.
+
+| ID | Basis | Input | Expected |
+|---|---|---|---|
+| TC-S-01 〔M8〕 | §3 | Load the sample, before manual handling | Every bank line's status, candidates and score match the §3 table; in scope £52,240.00, booked £35,700.00, suggested £10,200.00, unmatched £6,340.00; b02 long unmatched; each investor's status matches §3 |
+| TC-S-02 〔M8〕 | §3 | After review | Booked £45,900.00, not booked £6,340.00; all checks pass, no reminder; the chase list has only Yamcha |
+| TC-S-03 〔M8〕 | §3 | After review, carry into allocation | Totals and each of the four rows match §3 (units 6666.666666 and so on), platform fee £2,250.00 paid by the lead, paid to company £45,000.00, no blocker |
+| TC-S-04 〔M8〕 | §3 | Continue from TC-S-03, carry into exit | Every step matches §3; the four investors' total £151,800.00; carry £26,700.00 |
+| TC-S-05 〔M8〕 | §3 frozen | Every row agrees with `src/lib/sample.expected.json` and the independent recalculation | Identical field by field |
+| TC-S-06 〔M8〕 | §3.1 W1–W9 | Each one done on its own, starting from the sample after review | Matches the results frozen in §3.1 and agrees with the independent recalculation |
+| TC-S-07 〔M8〕 | §3, decision 16 | The sample has no own terms and no own carry; the result calculated with the whole-deal fee is identical field by field to "each of the four with onTop 2%, carry 20%" | Identical; the "Change who pays a fee" panel is available |
+| TC-S-08 〔M8〕 | §3b | All existing frozen tests of test deal N | Expected values unchanged (only the loading method and file names change) |
+| TC-S-09 〔M8〕 | `fixtures/senzu/commitments.csv` | Import as the investor list | The resulting list is identical field by field to the built-in sample; columns `investor_id,name,email,reference,cash_due,scheme` |
+| TC-S-10 〔M8〕 | `fixtures/senzu/bank.csv` | Import the whole statement | The resulting 8 bank lines are identical field by field to the built-in sample; columns `transaction_id,date,amount,payer,reference`, dates `yyyy-mm-dd` |
+| TC-S-11 〔M8〕 | `fixtures/senzu/ledger.csv` | After review, export with the same function as "Export ledger CSV" | Byte for byte the same as the file in the repository; b03 `confirmed`/`person`, b02 and b04 `rejected`/`person`, b07 `skipped` amount `-45.00`, b08 `future`; `investor_id` uses the same values as commitments.csv |
+| TC-S-12 〔M8〕 | Deal name | The sample's deal name and chase message | The deal name is `Senzu Labs round`; the first sentence of Yamcha's chase message starts with `For Senzu Labs round, we have received £15,300.00 GBP of the £25,500.00 GBP due from you` |
+
+## 3. Sample deal: Senzu Labs round (from v0.9.2, for freezing)
+
+From v1.6 the built-in sample is this deal, which Bulma, Goten, Trunks and the website share (website plan 50 §1.1–§1.4, agreed by the owner on 2026-12-20; PRD decision 16 note). The list, terms and references are copied from the Bulma 0.4.0 demo pack; the bank lines, dates and transaction IDs are set by Goten, and Bulma checked them on 2026-12-20: they do not conflict with its demo timeline. The former Northwind sample becomes test deal N (§3b), used only in tests.
+
+Settings: deal name `Senzu Labs round`; GBP; cut-off date 2026-11-13; SPV nominee; fees **added on top of the commitment** (onTop); minimum £1,000; long-unmatched threshold 10 days; equity, share price £1.50; cap £250,000. One fee table item: `Lead fee`, paid by investors, percentage 2%. Pro-rata platform fee: 5%, minimum £500, maximum £25,000, no surcharge, **paid by the lead**. Exit: proceeds £180,000; exit costs £1,500; 5 years; fixed carry k 20%, h 8%, c 100%. Nobody has own terms or own carry (all four used the same link and are calculated with the whole-deal fee, which gives the same result as per person; this keeps "change who pays a fee" available).
+
+**List** (cash due = commitment × 1.02; emails are fixed addresses agreed by the three modules (Trunks's public check accepts only `.example` domains); scheme none for all):
+
+| ID | Name | Reference | Commitment | Cash due | Email |
+|---|---|---|---:|---:|---|
+| s01 | Son Goku | BU-HFMGTC | £10,000 | £10,200 | son.goku@investors.example |
+| s02 | Yamcha | BU-GTBER3 | £25,000 | £25,500 | yamcha@investors.example |
+| s03 | Krillin | BU-V68WUZ | £5,000 | £5,100 | krillin@investors.example |
+| s04 | Tien | BU-QUEKC7 | £15,000 | £15,300 | tien@investors.example |
+
+**Bank lines** (the transaction ID is the ID; all dates are working days):
+
+| ID | Date | Amount | Payer | Reference | Expected |
+|---|---|---:|---|---|---|
+| b01 | 2026-10-30 | 15,300 | TIEN SHINHAN | BU-QUEKC7 | Auto → Tien |
+| b02 | 2026-10-30 | 2,340 | WESTBRIDGE SUPPLIES | INV 4471 | Unmatched; 14 days to the cut-off date → long unmatched |
+| b03 | 2026-11-04 | 10,200 | SON GOKU | (empty) | Suggest Son Goku 0.55 (no reference, by name) |
+| b04 | 2026-11-05 | 4,000 | PILAF | BU-QUEKC79 | Not auto-booked (Tien's reference embedded in a longer one); unmatched |
+| b05 | 2026-11-06 | 5,100 | KRILLIN | BUV68WUZ SENZU | Auto → Krillin (written differently, still exact after normalising) |
+| b06 | 2026-11-09 | 15,300 | YAMCHA | BU-GTBER3 | Auto → Yamcha (underpaid −£10,200) |
+| b07 | 2026-11-10 | −45 | BANK CHARGE | FEE | Skipped (outgoing) |
+| b08 | 2026-11-16 | 3,000 | MR POPO | INV 5520 | Excluded (after the cut-off date; not an investor) |
+
+**Reconciliation, before manual handling**: 6 bank lines in reconciliation (b01–b06), total **£52,240.00**; 3 auto-booked **£35,700.00**; 1 suggestion **£10,200.00**; 2 unmatched **£6,340.00**; not booked in total £16,540.00; cash due in total £56,100.00. Status: Tien and Krillin paid in full; Yamcha underpaid −£10,200; Son Goku unpaid. b02 carries the long-unmatched reminder.
+
+**After confirming b03 → Son Goku and marking b02 and b04 as not part of this deal** ("after review" below): in scope **£52,240.00**; booked **£45,900.00**; not booked **£6,340.00**; all checks pass, no reminder. The chase list has only Yamcha (due £25,500.00, received £15,300.00).
+
+**Carry into allocation**: received Son Goku £10,200, Yamcha £15,300, Krillin £5,100, Tien £15,300; no overpayment, no pending refund.
+
+**Closing allocation**: total received **£45,900.00**; 4 participants; total invested **£45,000.00**; investor fees in total **£900.00**; refunds £0; company-paid fees £0; platform fee **£2,250.00** (£45,000 × 5%, paid by the lead, invoiced to the lead, reduces nobody's investment); **paid to company £45,000.00**; no blocker. Fees are added on top of the commitment: for each person I = received ÷ 1.02, fee = received − I.
+- Son Goku: I £10,000.00, fee £200.00, units 6666.666666 (truncated, not …667)
+- Yamcha: received only £15,300 (the lead decided in Bulma to go ahead with what arrived; Goten calculates only what arrived): I £15,000.00, fee £300.00, units 10000.000000
+- Krillin: I £5,000.00, fee £100.00, units 3333.333333
+- Tien: I £15,000.00, fee £300.00, units 10000.000000
+
+**Exit distribution** (holdings from the snapshot above): proceeds £180,000; exit costs £1,500; 5 years; k 20%; h 8%; c 100%.
+- Distributable £178,500.00; capital returned £45,000.00; profit £133,500.00
+- hurdle: 45,000 × (1.08⁵ − 1) = 45,000 × 0.4693280768 = **£21,119.76**
+- catch-up: 0.2 × 21,119.76 ÷ 0.8 = **£5,279.94** (all to the lead)
+- Remaining £107,100.30: investors 80% **£85,680.24**, lead 20% **£21,420.06**
+- **Total carry £26,700.00** (= 133,500 × 20%); investors total **£151,800.00**; each: Son Goku £33,733.33, Yamcha £50,600.00, Krillin £16,866.67, Tien £50,600.00
+
+These figures were first run through the Goten engine (2026-12-20); before freezing, an independent Python recalculation derives every row from this section and the PRD, and once it agrees with the TS and the owner's spot check passes, they are written into `src/lib/sample.expected.json`. The former Northwind frozen file is renamed `src/lib/northwind.expected.json`, content unchanged.
+
+### 3.1 What-ifs (each starting from the sample after review, done on its own, one change only; the figures are frozen too)
+
+Goten has no "what-if" mode (plan 50 §1.4). Each item below is the result after a person changes one thing by hand in the app (W9 is the exception: the investor joins through a different link from the start, so the terms and cash due in the list and the b03 amount all change, and b03 is confirmed again; changing only the own terms would invest the original £10,200 in full and not give W9's result); the website's Demos and the tour's "Try next" take their figures from here; none of them is part of the main line, and none goes into `fixtures/senzu/`.
+
+| # | Change | Results to freeze |
+|---|---|---|
+| W1 Overpayment | Add a bank line b09: 2026-11-11, £5,100, KRILLIN, BU-V68WUZ | In scope £57,340, booked £51,000; Krillin overpaid +£5,100, listed at hand-off as a pending refund of £5,100 (Over-paid), and £5,100 is still what goes into the allocation; the allocation result is the same as the main line (paid to company £45,000) |
+| W2 Withdrawal | Mark Krillin withdrawn (consent ticked, date defaults to 2026-11-13) | Pending refund £5,100.00 (Withdrawn); after carrying into allocation, 3 people: invested £40,000, fees £800, platform fee £2,000, paid to company £40,000 |
+| W3 Scale-back | Change the allocation cap to £30,000 | Scaled back pro rata, no blocker: invested Son Goku £6,666.67 / Yamcha £10,000.00 / Krillin £3,333.33 / Tien £10,000.00, total £30,000.00 (the extra 1 penny goes to Son Goku by largest remainder); fees £133.33 / £200.00 / £66.67 / £200.00, total £600.00; refunds £3,400.00 / £5,100.00 / £1,700.00 / £5,100.00, total £15,300.00; platform fee £1,500.00 (paid by the lead); paid to company £30,000.00 |
+| W4 S/EIS | Change Son Goku's scheme to SEIS | Units 6666.666666; claimable 6,666 shares / £9,999.00; not claimable £1.00 |
+| W5 Change who pays a fee | "Change who pays a fee": Lead fee → company (consent evidence ticked) | Each investor's cash due falls to the commitment (Son Goku £10,000); the button says "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00" (v0.9.2 R-ALL-12.3: Yamcha's −£500 only means he owes less; it is no refund and is not counted); after applying, the extra 2% of the 3 who had paid in full is listed as pending refunds (Son Goku £200, Krillin £100, Tien £300), Yamcha is still £9,700 short; after carrying over again there are no investor fees, and all of Yamcha's £15,300 received is invested: invested £10,000 / £15,300 / £5,000 / £15,000, total £45,300.00; company-paid Lead fee £906.00; platform fee £2,265.00 (£45,300 × 5%, paid by the lead); paid to company £44,394.00 |
+| W6 Tiered carry | Change the exit to tiered: ≤ 2.00x 10%; ≤ 3.00x 20%; no cap 25% | Capital £45,000, profit £133,500: profit in the ≤ 2.00x tier £45,000 × 10% = £4,500; ≤ 3.00x tier £45,000 × 20% = £9,000; above, £43,500 × 25% = £10,875; total carry **£24,375.00**; investors total £154,125.00: Son Goku £34,250.00, Yamcha £51,375.00, Krillin £17,125.00, Tien £51,375.00; every multiple is exactly 3.425, rounded to 3.43x (C-02 default; TS and the independent recalculation agree) |
+| W7 Loss | Change the proceeds to £30,000 (nothing else) | The distributable £28,500 is split in proportion to capital: Son Goku £6,333.33, Yamcha £9,500.00, Krillin £3,166.67 (the extra 1 penny goes to him by largest remainder), Tien £9,500.00; no profit, no carry; every multiple is 0.63x |
+| W8 Escrow | The buyer holds back £18,000 (10%) at the exit (2031-11-13, 5 years after the close, matching the 5 years in §3) and releases it a year later: the first distribution uses proceeds of £162,000 (nothing else changes); the second, at the escrow release (2032-11-13 is a Saturday, so 2032-11-15), is the main line in §3 minus the first (cumulative method, **not a Goten screen**: Goten does one contribution and one exit and has no prior distributions, PRD §2.2) | First: distributable £160,500.00; return of capital £45,000.00; hurdle £21,119.76; catch-up £5,279.94; the remaining £89,100.30 goes 80% to investors £71,280.24 and 20% to the lead £17,820.06; **carry £23,100.00**; investors **£137,400.00**: Son Goku £30,533.33, Yamcha £45,800.00, Krillin £15,266.67, Tien £45,800.00; every multiple is 3.05x. Second (main line minus first): £18,000.00, carry **£3,600.00**, investors **£14,400.00**: Son Goku £3,200.00, Yamcha £4,800.00, Krillin £1,600.00, Tien £4,800.00; the two add up to the main line (carry £26,700.00, investors £151,800.00). The held-back part earns no extra year of hurdle: the hurdle is paid in full at the first distribution. Here the money is enough to pay the hurdle and catch-up in full with 5 or with 6 years, so the carry is 20% of the whole profit either way and both distributions' carry and per-person amounts are the same (with 6 years the steps differ: hurdle £26,409.34, catch-up £6,602.34); this does not hold when the money falls short |
+| W9 A link with no cash fee | (Exception: three edits, see above) Son Goku joins through a link with no cash fee from the start (in Bulma a link can only be changed before the commitment): his row in the investor list has own terms "on top, no cash fee" (R-DEAL-05) and cash due £10,000; he pays that, so b03 is £10,000 (nothing else changes; review as in the main line, with b03 confirmed again at its new amount; not combined with W5: with own fee terms the fee payer cannot be changed, PRD decision 16 ④) | Before review b03 is still a suggestion for Son Goku at 0.55; in scope £52,040.00; after review booked £45,700.00, not booked £6,340.00; Son Goku paid in full; total cash due £55,900.00. No refunds at the hand-off; Son Goku invests £10,000.00, fee £0, shares 6666.666666; investor fees **£700.00** (Yamcha £300, Krillin £100, Tien £300); total invested £45,000.00; platform fee £2,250.00 (paid by the lead); wire to the company £45,000.00. The exit is the same as the main line (capital unchanged): carry £26,700.00, Son Goku £33,733.33 |
+
+The W3, W5, W6 and W7 results are calculated by the independent recalculation (`scripts/oracle/senzu.py`, `senzu_expected.json`, which reads only the PRD and this plan) and agree with the TS field by field (TC-S-06, 2026-12-20). W8 and W9 are figures for the website's education articles (plan 50 §4, agreed by the three sessions on 2026-12-21); they too come from the independent recalculation and agree with the TS (TC-S-06).
+
+## 3b. Test deal N (Northwind, the built-in sample up to v1.5.x, for freezing)
+
+From v0.9.2 it no longer ships with the app; it is test data only: `src/lib/northwind.ts` (the content of the former `sample.ts`, moved unchanged), frozen results in `src/lib/northwind.expected.json`. The cases, E2E tests and checklist items in §2, §4 and §5 that say "sample" or "sample deal" without naming Senzu all mean this deal, with unchanged expected values; UI tests put this deal in place in a test-only way (unit tests replace the sample module, E2E tests write the locally saved data beforehand); the app itself has no button to load it.
 
 A fictional "Northwind Robotics seed round SPV". Settings: GBP; cut-off date 2026-10-16; SPV nominee; fees deducted from payment; minimum £1,000; cap £150,000; share price £2.4137; investor-paid platform fee 3%; company-paid legal and admin fee £1,500 (fixed).
 
@@ -403,31 +497,31 @@ A fictional "Northwind Robotics seed round SPV". Settings: GBP; cut-off date 202
 - Remaining £211,455.94; lead's 20% = **£42,291.19**
 - **Total carry £57,021.00** (= 285,105 × 20%); investors total **£328,479.00**
 
-Every other row (units, each person's exit proceeds) is generated in M1 by both the TS and Python implementations. Once they agree and the owner's spot check passes, they are written into `src/lib/sample.expected.json` and frozen; after that, any change that causes a mismatch fails CI.
+Every other row (units, each person's exit proceeds) is generated in M1 by both the TS and Python implementations. Once they agree and the owner's spot check passes, they are written into the frozen file (now `src/lib/northwind.expected.json`); after that, any change that causes a mismatch fails CI.
 
 ## 4. End-to-end (Playwright, from M2)
-- E2E-01a 〔M2〕 Load the sample (downstream empty) → confirm 3, reject 2 → carry into allocation → check the §3 allocation numbers.
-- E2E-01b 〔M3〕 Continue from E2E-01a → carry into exit → check the §3 exit numbers.
+- E2E-01a 〔M2〕 Load the Senzu sample (downstream empty) → confirm b03, reject b02 and b04 → carry into allocation → check the §3 allocation numbers. (From v0.9.2 it uses Senzu; the same flow for the former Northwind sample stays as a separate test that loads test deal N.)
+- E2E-01b 〔M3〕 Continue from E2E-01a → carry into exit → check the §3 exit numbers (Senzu).
 - E2E-02a 〔M2〕 After carrying into allocation, change one confirmation in reconciliation → allocation shows "out of date"; carry again → allocation data is **replaced as a whole** (not merged), and the stale marker disappears.
 - E2E-02b 〔M3〕 After carrying into exit, change the allocation share price → exit shows "out of date"; after carrying again it is replaced as a whole.
 - E2E-03 Privacy: record all requests throughout (including same-origin): only GETs for static assets, no request bodies, no investor names or amounts in any URL.
 - E2E-04 Local storage: data is still there after refresh; gone after "Clear".
-- E2E-05 〔M3〕 Guided tour: walk from the first step to the last; every step's highlight target exists. At 375px the end card's "Keep exploring the sample" is in view without scrolling the card, and the card folds to one line (v0.8.3).
+- E2E-05 〔M3〕 Guided tour (Senzu, tour design v0.4): walk from the first step to the last; every step's highlight target exists. At 375px the end card's "Keep exploring the sample" is in view without scrolling the card, and the card folds to one line (v0.8.3).
 - E2E-06 The disclaimer is shown on first open; the footer has the disclaimer and the feedback form link.
 - E2E-07 〔M3〕 Complete the manual checklist steps M-01 to M-07 at 375px width (P1). (v0.8.3) At 375px the theme choice is in the footer with 44px buttons, the header shows no breadcrumb, and "Load sample deal" sits with the tour and clear buttons; on a wide screen the theme choice is back in the header, once; on the exit page each step's reason sits under its name, the "Why" column is hidden and the table needs no sideways scroll.
-- E2E-08 〔M5〕 After review of the sample, copy one chase message; undo the t03 confirmation, then copy Chloe's query message and open the activity log to see the matching entries; throughout, only GETs for static assets (copying makes no request).
-- E2E-09 〔M6〕 Starting from the sample after review: mark Lucas Meyer withdrawn → carry into allocation and he is not there; change the minimum to £970, change the platform fee to company pays and apply → reconciliation shows the adjustments and overpayments; reverse and everything is restored.
-- E2E-10 〔M6〕 After review and a withdrawal for Lucas, paste the list again with blank IDs: the warning with counts appears, and cancel leaves the list unchanged; then Load sample deal: the question appears, cancel keeps the review, confirming returns to the unreviewed sample; no browser dialog and no CSP error throughout.
+- E2E-08 〔M5〕 After review of test deal N, copy one chase message; undo the t03 confirmation, then copy Chloe's query message and open the activity log to see the matching entries; throughout, only GETs for static assets (copying makes no request).
+- E2E-09 〔M6〕 Starting from test deal N after review: mark Lucas Meyer withdrawn → carry into allocation and he is not there; change the minimum to £970, change the platform fee to company pays and apply → reconciliation shows the adjustments and overpayments; reverse and everything is restored.
+- E2E-10 〔M6〕 After review of test deal N and a withdrawal for Lucas, paste the list again with blank IDs: the warning with counts appears, and cancel leaves the list unchanged; then Load sample deal: the question appears, cancel keeps the review, confirming replaces it with the unreviewed Senzu sample; no browser dialog and no CSP error throughout.
 
 ## 5. Manual acceptance checklist
 PRs check only the items relevant to that PR; before release, check all of them. Before each item, click "Reset sample" to restore the sample deal to its initial state, unless the item says it continues from the previous one.
-- [ ] M-01 Load the sample; reconciliation numbers match §3
-- [ ] M-02 (Continue from M-01) Confirm 3, reject 2; all checks pass, with no long-unmatched reminder
-- [ ] M-03 (Continue from M-02) Carry into allocation; the Amelia, David and Isla rows and the totals match §3; checks all green
-- [ ] M-04 (Continue from M-03) Change the cap to £80,000 → scaled down pro rata; when someone falls below the minimum, "cannot close" and the list are shown
+- [ ] M-01 Load the sample (Senzu); reconciliation numbers match §3
+- [ ] M-02 (Continue from M-01) Confirm b03 (Son Goku), reject b02 and b04; all checks pass, with no long-unmatched reminder
+- [ ] M-03 (Continue from M-02) Carry into allocation; each of the four investors' rows and the totals match §3 (paid to company £45,000, platform fee £2,250 paid by the lead); checks all green
+- [ ] M-04 (Continue from M-03) Change the cap to £30,000 → scaled down pro rata, figures match §3.1 W3; (on test deal N) with a cap of £80,000 someone falls below the minimum, and "cannot close" and the list are shown
 - [ ] M-05 (removed in v0.7: direct holding) Check that the UI shows the holding structure as nominee (bare trust), with no option to switch
 - [ ] M-06 Change share price to `abc` → no result, check shows "unavailable", export disabled
-- [ ] M-07 (Continue from M-03) Carry into exit; numbers match §3; switch to tiered mode; each step's explanation is understandable
+- [ ] M-07 (Continue from M-03) Carry into exit; numbers match §3 (Senzu); switch to tiered mode; each step's explanation is understandable
 - [ ] M-08 Disclaimer on first open and in the footer; feedback form link opens in a new tab; UI fully in English
 - [ ] M-09 All text readable in dark mode; the theme switch System / Light / Dark works in all three positions (P1)
 - [ ] M-10 Complete M-01 to M-03 on a phone (P1)

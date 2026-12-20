@@ -7,7 +7,7 @@ import { reconcile } from './reconcile'
 import { allocate } from './allocation'
 import { distribute } from './waterfall'
 import { allocationCsv, chaseListCsv, closingConfirmation, distributionCsv, holdingsCsv, ledgerCsv } from './exports'
-import { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } from './sample'
+import { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } from './northwind'
 
 // the sample round with every investor's cash in (not imported from allocation.test.ts, which would run its cases twice)
 const sampleAllocInput = () => ({

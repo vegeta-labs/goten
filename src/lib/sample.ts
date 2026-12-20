@@ -1,76 +1,70 @@
-// Fictional sample deal (Test Plan §3). Every name, company and number is made up.
+// The built-in sample deal (Test Plan §3, v0.9.2): the Senzu Labs round that Bulma, Goten, Trunks and the website share
+// (website plan 50). Names, terms and references are copied from the Bulma 0.4.0 demo package; the bank statement,
+// dates and transaction IDs are Goten's, checked by Bulma against its demo timeline. All of it is fictional.
+// Test deal N (the sample up to v1.5.x) is in ./northwind and is used only by tests.
 import type { Commitment, BankLine } from './reconcile'
-import type { Fee } from './allocation'
+import type { Fee, PlatformFee } from './allocation'
 import type { DealSettings } from './deal'
 
 export const SAMPLE_SETTINGS: DealSettings = {
-  name: 'Northwind Robotics — Seed SPV',
+  name: 'Senzu Labs round',
   currency: 'GBP',
-  asOf: '2026-10-16',
-  feeBasis: 'deducted',
+  asOf: '2026-11-13',
+  feeBasis: 'onTop',
   minimum: 100_000,
   agedThresholdDays: 10,
 }
 
-export const SAMPLE_PRICE_MICROS = 2_413_700
-export const SAMPLE_CAP = 15_000_000
+export const SAMPLE_PRICE_MICROS: number = 1_500_000
+export const SAMPLE_CAP: number = 25_000_000
 
-export const SAMPLE_FEES: Fee[] = [
-  { id: 'f1', label: 'Platform fee', kind: 'percent', value: 300, payer: 'investors' },
-  { id: 'f2', label: 'Legal & admin', kind: 'fixed', value: 150_000, payer: 'company' },
+/** One link, one fee: 2% on top of the commitment, as a deal fee (Test Plan §3: same result as own terms, and the fee payer panel works). */
+export const SAMPLE_FEES: Fee[] = [{ id: 'f1', label: 'Lead fee', kind: 'percent', value: 200, payer: 'investors' }]
+
+/** Pro-rata platform fee, paid by the lead (invoiced to the lead; no investor's amount changes). */
+export const SAMPLE_PLATFORM_FEE: PlatformFee | null = { rateBps: 500, minimum: 50_000, maximum: 2_500_000, addOnThreshold: null, addOnBps: 0, payer: 'lead' }
+
+// the addresses agreed by Goten, Trunks and the website (Trunks' public checks accept only .example domains)
+const people: [string, string, string, string, number][] = [
+  ['s01', 'Son Goku', 'son.goku@investors.example', 'BU-HFMGTC', 10_200],
+  ['s02', 'Yamcha', 'yamcha@investors.example', 'BU-GTBER3', 25_500],
+  ['s03', 'Krillin', 'krillin@investors.example', 'BU-V68WUZ', 5_100],
+  ['s04', 'Tien', 'tien@investors.example', 'BU-QUEKC7', 15_300],
 ]
 
-const people: [string, string, string, number, Commitment['scheme']][] = [
-  ['c01', 'Amelia Hart', 'NW-001', 10_000, 'SEIS'],
-  ['c02', 'Ben Okafor', 'NW-002', 5_000, 'EIS'],
-  ['c03', 'Chloe Martin', 'NW-003', 20_000, 'none'],
-  ['c04', 'David Kim', 'NW-004', 2_500, 'SEIS'],
-  ['c05', 'Elena Rossi', 'NW-005', 15_000, 'EIS'],
-  ['c06', 'Farhan Malik', 'NW-006', 10_000, 'EIS'],
-  ['c07', 'Grace Liu', 'NW-007', 25_000, 'none'],
-  ['c08', 'Hugo Bernard', 'NW-008', 5_000, 'SEIS'],
-  ['c09', 'Isla Campbell', 'NW-009', 1_000, 'none'],
-  ['c10', 'James Whitfield', 'NW-010', 20_000, 'EIS'],
-  ['c11', 'Kavya Iyer', 'NW-011', 7_500, 'SEIS'],
-  ['c12', 'Lucas Meyer', 'NW-012', 3_000, 'none'],
-]
-
-export const SAMPLE_COMMITMENTS: Commitment[] = people.map(([id, name, reference, pounds, scheme]) => ({
+export const SAMPLE_COMMITMENTS: Commitment[] = people.map(([id, name, email, reference, pounds]) => ({
   id,
   name,
-  email: `${name.split(' ')[0].toLowerCase()}@example.com`,
+  email,
   reference,
   cashDue: pounds * 100,
-  scheme,
+  scheme: 'none',
 }))
 
 const line = (id: string, date: string, pounds: number, payer: string, reference: string): BankLine => ({
   id,
   txnId: id,
-  date: `2026-${date}`,
+  date,
   amount: Math.round(pounds * 100),
   payer,
   reference,
 })
 
 export const SAMPLE_BANK: BankLine[] = [
-  line('t01', '10-06', 10_000, 'A HART', 'NW-001'),
-  line('t02', '10-06', 5_000, 'B OKAFOR', 'NW002 NORTHWIND'),
-  line('t03', '10-07', 20_000, 'CHLOE MARTIN', ''),
-  line('t04', '10-07', 2_000, 'D KIM', 'NW-004'),
-  line('t05', '10-08', 15_000, 'ROSSI FAMILY OFFICE LTD', 'NORTHWIND SEED'),
-  line('t06', '10-08', 10_000, 'F MALIK', 'NW-006'),
-  line('t07', '10-09', 25_000, 'GRACE LIU', 'NW-007'),
-  line('t08', '10-09', 5_000, 'H BERNARD', 'NW-008'),
-  line('t09', '10-10', 5_000, 'H BERNARD', 'NW-008'),
-  line('t10', '10-10', 1_000, 'ISLA CAMPBELL', 'NW-009'),
-  line('t11', '10-03', 2_340, 'WESTBRIDGE SUPPLIES', 'INV 4471'),
-  line('t12', '10-14', 7_500, 'K IYER', 'NW 11'),
-  line('t13', '10-15', 3_000, 'L MEYER', 'NW-012'),
-  line('t14', '10-15', 4_000, 'SAM PATEL', 'NW-0019'),
-  line('t15', '10-15', -45, 'BANK CHARGE', 'FEE'),
-  line('t16', '10-18', 3_000, 'J WHITFIELD', 'NW-010'),
+  line('b01', '2026-10-30', 15_300, 'TIEN SHINHAN', 'BU-QUEKC7'),
+  line('b02', '2026-10-30', 2_340, 'WESTBRIDGE SUPPLIES', 'INV 4471'),
+  line('b03', '2026-11-04', 10_200, 'SON GOKU', ''),
+  line('b04', '2026-11-05', 4_000, 'PILAF', 'BU-QUEKC79'),
+  line('b05', '2026-11-06', 5_100, 'KRILLIN', 'BUV68WUZ SENZU'),
+  line('b06', '2026-11-09', 15_300, 'YAMCHA', 'BU-GTBER3'),
+  line('b07', '2026-11-10', -45, 'BANK CHARGE', 'FEE'),
+  line('b08', '2026-11-16', 3_000, 'MR POPO', 'INV 5520'),
 ]
 
 /** Exit terms used by the sample (Test Plan §3). */
-export const SAMPLE_EXIT = { proceeds: 39_000_000, exitCosts: 450_000, years100: 600, carry: { mode: 'fixed' as const, k: 2000, h: 800, c: 10_000 } }
+export const SAMPLE_EXIT: { proceeds: number; exitCosts: number; years100: number; carry: { mode: 'fixed'; k: number; h: number; c: number } } = {
+  proceeds: 18_000_000,
+  exitCosts: 150_000,
+  years100: 500,
+  carry: { mode: 'fixed', k: 2000, h: 800, c: 10_000 },
+}

@@ -2,6 +2,16 @@
 
 Rule P9: only what is implemented, tested and deployed is listed. Each line names the requirement and the tests that cover it.
 
+## v1.6.0 (2026-12-21): The built-in sample is now the Senzu Labs round, with a rewritten guided tour
+
+- **New sample deal** (Test Plan §3, TC-S-01 to TC-S-12): **Senzu Labs round**, the same deal that Bulma and Trunks use. It has four investors, eight bank lines, a 2% lead fee on top of each commitment, a 5% platform fee paid by the lead, a £250,000 cap and a 2026-11-13 settlement date. After review (confirm b03 for Son Goku, mark b02 and b04 as not part of this deal), the reconciliation shows **£52,240.00** in scope, **£45,900.00** booked and **£6,340.00** not booked. The allocation wires £45,000.00 to the company and invoices the £2,250.00 platform fee to the lead. The exit at £180,000 gives the lead £26,700.00 of carry. The investor list, bank file and ledger behind it are in `fixtures/senzu/`, made by the app's own export functions. The previous sample, Northwind, is no longer in the app; the tests still use it, with its expected results unchanged.
+- **Guided tour rewritten for the new sample** (guide v0.4): still 12 steps. Step 10 demonstrates a £30,000 cap and the scale-back and refunds it causes. The end card's "Try next" items are now: withdraw Krillin, have the company pay the 2% lead fee, and undo a confirmation.
+- **Changing who pays a fee: the Apply button counts only money paid back** (R-ALL-12.3, TC-ALL-53). When a fee moves to the company or the lead, an investor who has not paid in full owes less but gets nothing back, so they are no longer counted as a refund. On the sample, moving the lead fee to the company shows "Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00".
+
+Other calculations, rounding, import and export formats and saved data are unchanged. A sample saved by an earlier version stays as it was until the sample is loaded again.
+
+Counts at release: 594 unit tests, 285 of 285 due test-plan cases, 44 end-to-end tests covering 14 of 14 planned end-to-end cases, 358 of 358 mutants caught (full run), the Python oracle's self-check 358 of 358.
+
 ## v1.5.1 (2026-11-26): Fields no longer zoom the page on an iPhone, and the new drop-down menus match the others
 
 From the first check on a real iPhone (Safari). On a touch screen, every field and drop-down menu now uses text of at least 16 pixels, so tapping a field no longer makes iOS zoom the page and leave it zoomed with the figures cut off at the right (R-X-04; E2E-07 in `e2e/phone.spec.ts`). The drop-down menus added in v1.5.0 (instrument, who pays the platform fee, own fee mode, refund only) now have the same height and arrow spacing as the other menus. Every figure on the phone matched the expected sample results.

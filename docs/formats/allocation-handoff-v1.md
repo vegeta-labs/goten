@@ -1,6 +1,6 @@
 # Allocation hand-off format v1
 
-Status: **approved 2026-11-25** (Goten owner 「批准文档」 after Bulma review and three Codex rounds); reviewed by Bulma before any code (Goten PRD v0.9 C-ALL-12, R-ALL-14; Bulma PRD §5.7). Owner of this file: Goten. Changes after review need both sides' agreement and a new format version if they are not backward compatible.
+Status: **approved 2026-11-25** (Goten owner 「批准文档」 after Bulma review and three Codex rounds); reviewed by Bulma before any code (Goten PRD v0.9 C-ALL-12, R-ALL-14; Bulma PRD §5.7). Owner of this file: Goten. Changes after review need both sides' agreement and a new format version if they are not backward compatible. Wording clarified 2026-12-12, both sides agreeing, no format change: §2.2 now says every participant in the request needs a name, as Goten's check and Bulma's export have done since M7 (the earlier sentence named only the allocated ones and contradicted "Names (required…)" in the same paragraph).
 
 Two JSON files: a **request** (Bulma → Goten) and a **result** (Goten → Bulma). Both are UTF-8 JSON objects. Goten reads and writes them only in the browser (file open / file save); nothing is sent over a network.
 
@@ -93,7 +93,7 @@ Required vs optional: `cap`, `share_price_micros` (non-equity), `platform_fee` a
 { "participants": [ { "id": "p_…", "name": "Ada Lovelace", "email": "ada@example.com", "money_held": "1040000" } ] }
 ```
 
-Names (required, 1–256 characters), emails (optional, ≤ 320 characters) and money held N (optional, money, never negative: Bulma does not export while any N < 0) are for display and for naming people in blockers. Changing them never changes a number, so they are outside the hash. Every `bookkeeping` ID must appear in `projection.participants` and every allocated participant must have a name; otherwise Goten refuses the file.
+Names (required, 1–256 characters), emails (optional, ≤ 320 characters) and money held N (optional, money, never negative: Bulma does not export while any N < 0) are for display and for naming people in blockers. Changing them never changes a number, so they are outside the hash. Every `bookkeeping` ID must appear in `projection.participants` and every participant in `projection.participants`, allocated or not, must have a `bookkeeping` entry with a name that is not blank; otherwise Goten refuses the file.
 
 ## 3. Result — `goten.allocation-result/1`
 

@@ -20,15 +20,15 @@ Use this when an investor pulls out of the deal before closing, with their writt
 
 ### What you should see
 
-With Lucas Meyer in the sample, who paid £3,000.00:
+With Krillin in the sample, after review, who paid £5,100.00:
 
-- His status is **Withdrawn** with the date, and the summary says **Withdrawn: 1 investor, £3,000.00 to refund**.
-- **Cash due** becomes **Cash due (excluding withdrawn)** and drops by what he owed, to £121,000.00.
-- He is listed under **To refund** as **(Withdrawn)**, and is no longer on the chase list.
-- His receipts stay under his name in the ledger, and the ledger export shows the date in its withdrawn_on column.
+- Krillin's status is **Withdrawn** with the date, and the summary says **Withdrawn: 1 investor, £5,100.00 to refund**.
+- **Cash due** becomes **Cash due (excluding withdrawn)** and drops by the £5,100.00 Krillin owed.
+- Krillin is listed under **To refund** as **(Withdrawn)**, and is not on the chase list.
+- Krillin's receipt stays under the same name in the ledger, and the ledger export shows the date in its withdrawn_on column.
 - If you have already handed off, **2. Allocation** shows **out of date**. Click **Hand off again (replaces the investor list)**.
 
-After handing off again he is not in the allocation, and the closing confirmation lists him under **Withdrawn before closing (refund in full)**.
+After handing off again Krillin is not in the allocation, and the closing confirmation lists Krillin under **Withdrawn before closing (refund in full)**. The other three invest £40,000.00, pay £800.00 in fees and the lead's platform fee is £2,000.00; £40,000.00 is wired to the company.
 
 To reverse it, click **Undo withdrawal**.
 
@@ -60,7 +60,7 @@ The pro-rata platform fee is not moved here: change its **Paid by** setting inst
 2. Choose the **Fee** and the **New payer**.
 3. Read the preview: **Cash due now**, **Investment kept**, **New cash due** and **Difference** for each investor, and the fee's total before and after.
 4. Read what the new payer needs. If it needs consent, and you hold the evidence, tick **Consent evidence received**.
-5. Click the button that starts with **Apply:**. It states the top-ups and refunds, for example **Apply: 0 top-ups totalling £0.00 · 12 refunds totalling £3,720.00**.
+5. Click the button that starts with **Apply:**. It states the top-ups and refunds, for example **Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00**. Refunds count only money that goes back to someone who has paid more than they now owe; a lower amount due for someone who has not paid in full is not a refund.
 
 | New payer     | What Goten shows                                                       |
 | ------------- | ---------------------------------------------------------------------- |
@@ -70,13 +70,13 @@ The pro-rata platform fee is not moved here: change its **Paid by** setting inst
 
 ### What you should see
 
-The fee in the **Fees** table changes payer, and a banner appears: **Fee payer change active: Platform fee → company · consent recorded · Reverse**. Only one change can be active at a time.
+The fee in the **Fees** table changes payer, and a banner appears: **Fee payer change active: Lead fee → company · consent recorded · Reverse**. Only one change can be active at a time.
 
 **2. Allocation** shows **out of date** until you hand off again, and shows no results until you do: the fee has already moved, but the investors' amounts there have not, so any results would be wrong. Go to **1. Reconciliation**, check it, and click **Hand off to allocation**.
 
-In **1. Reconciliation** each investor's cash due shows where the amount came from, such as **was £10,000.00 · −£300.00 fee payer change (Platform fee: investors → company)**. An investor who has already paid the old amount shows as **Overpaid** and is listed for a refund of the difference; someone who now owes more shows as **Underpaid** and goes on the chase list.
+In **1. Reconciliation** each investor's cash due shows where the amount came from, such as **was £10,200.00 · −£200.00 fee payer change (Lead fee: investors → company)**. An investor who has already paid the old amount shows as **Overpaid** and is listed for a refund of the difference; someone who now owes more shows as **Underpaid** and goes on the chase list.
 
-With the sample, the change is blocked at first because Isla Campbell would fall below the £1,000 minimum (see the table below). After lowering **Minimum commitment** in **Deal settings** to £970.00 or less, moving the platform fee to the company and handing off again gives **Total invested** £100,455.00, **Company-paid fees** £4,513.65 and **Wire to company** £95,941.35.
+With the sample after review, moving the 2% **Lead fee** to the company brings each investor's cash due down to their commitment: Son Goku's from £10,200.00 to £10,000.00. The button reads **Apply: 0 top-ups totalling £0.00 · 3 refunds totalling £600.00**: the extra 2% that Son Goku (£200.00), Krillin (£100.00) and Tien (£300.00) had already paid is listed for refund. Yamcha's cash due also falls, from £25,500.00 to £25,000.00, but Yamcha had not paid in full, so that is no refund: Yamcha is still £9,700.00 short. After handing off again there are no investor fees, and all £15,300.00 that Yamcha sent is invested: **Total invested** £45,300.00, a company-paid Lead fee of £906.00, a pro-rata platform fee of £2,265.00 paid by the lead and **Wire to company** £44,394.00.
 
 To undo it, click **Reverse**. No consent is needed to reverse. The fee goes back to its original payer and every amount goes back. The allocation is then out of date and shows no results, so hand off again.
 
@@ -86,7 +86,7 @@ While a change is active, **Currency** in **Deal settings** cannot be changed.
 
 | What you see                                                                                | What it means and what to do                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Isla Campbell would fall below the minimum commitment**                                   | In the sample, moving the fee away from investors takes her cash due to £970.00, under the £1,000 minimum, so the change is blocked. Lower the **Minimum commitment** in **Deal settings**.                                  |
+| **… would fall below the minimum commitment**                                               | Moving the fee away from investors would take the named investor's cash due under the minimum, so the change is blocked. Lower the **Minimum commitment** in **Deal settings**.                                              |
 | **The round is over the cap — resolve the scale-back first**                                | The change is worked out on what investors are due, and scale-back would mix into it. Raise the cap first.                                                                                                                   |
 | **Not available: The allocation is out of date. Hand off from reconciliation again first.** | Hand off again, then come back.                                                                                                                                                                                              |
 | **Not available: The investor table was edited after the hand-off.**                        | Hand off again, which replaces your edits.                                                                                                                                                                                   |

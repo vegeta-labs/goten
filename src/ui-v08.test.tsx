@@ -9,6 +9,9 @@ import { chaseMessage, queryMessage } from './lib/messages'
 import { reconcile } from './lib/reconcile'
 import { SAMPLE_BANK, SAMPLE_COMMITMENTS, SAMPLE_SETTINGS } from './lib/sample'
 
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
+
 class MemoryStorage implements Storage {
   private m = new Map<string, string>()
   get length() {
@@ -340,30 +343,5 @@ describe('v0.8 activity log (R-X-08)', () => {
     fireEvent.change(field, { target: { value: 'HY' } })
     fireEvent.blur(field)
     expect(screen.queryByText(/Up to 10 letters/)).toBeNull()
-  })
-})
-
-describe('v0.8 tour end card (R-X-01.2, guide v0.3 §3.2)', () => {
-  it('TC-X-11 the end card names the Activity log and "Try next" item 3; Take me to it only focuses Undo', () => {
-    render(<App storage={new MemoryStorage()} />)
-    click('I understand — take the 3-minute tour')
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Exit (steps 12–12)' }))
-    click('Finish')
-    const end = screen.getByTestId('tour-end')
-    expect(end.textContent).toContain('Every decision you just made is in the Activity log.')
-    expect(end.textContent).toContain("Undo a confirmed payment to see 'Copy query'.")
-    const before = document.querySelectorAll('[data-tour^="undo-"]').length
-    // item 3 is the last of the three (items 1 and 2 are M6, TC-X-12)
-    fireEvent.click(within(end).getAllByRole('button', { name: 'Take me to it' }).at(-1)!)
-    expect(screen.getByRole('tab', { name: /Reconciliation/, selected: true })).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Undo decision on t03' }))
-    expect(document.querySelectorAll('[data-tour^="undo-"]').length).toBeGreaterThanOrEqual(before) // nothing was undone
-    expect(screen.getByTestId('tour-end')).toBeTruthy() // the card stays open
-    fireEvent.click(screen.getByRole('tab', { name: /^Activity log$/ }))
-    const rows = within(screen.getByRole('table', { name: 'Activity log' }))
-      .getAllByRole('row')
-      .slice(1)
-    expect(rows.at(-1)!.children[3].textContent).toBe('sample_loaded')
-    expect(rows.filter((r) => r.textContent!.includes('guided tour')).length).toBe(7)
   })
 })

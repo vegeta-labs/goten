@@ -1,6 +1,6 @@
 // M4 visual refresh (the M4 visual plan (not published) v0.2): checks the self-test review found missing.
 import { expect, test, type Locator } from '@playwright/test'
-import { reviewSample, start, watchConsole } from './helpers'
+import { reviewSample, startSample, watchConsole } from './helpers'
 
 /** WCAG contrast between an element's text colour and its own background colour (both must be opaque rgb). */
 async function contrast(el: Locator) {
@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('E2E-04 at 1280px the "Clear all data" confirmation sits inside the sidebar, whole (UI polish, owner review)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  await start(page)
+  await startSample(page)
   await page.getByRole('button', { name: 'Clear all data' }).click()
   const side = await page.locator('aside.side').boundingBox()
   for (const name of ['Clear everything', 'Cancel']) {
@@ -47,7 +47,7 @@ test('E2E-04 at 1280px the "Clear all data" confirmation sits inside the sidebar
 })
 
 test('E2E-01b a click on the hurdle explanation inside the "Fixed rate" label leaves Tiered chosen (UI polish self-test #4)', async ({ page }) => {
-  await start(page)
+  await startSample(page)
   await page.getByRole('tab', { name: /Exit distribution/ }).click()
   await page.getByLabel(/Tiered/).check()
   await page.getByRole('button', { name: 'What is hurdle?' }).click()
@@ -63,7 +63,7 @@ for (const [scheme, choice] of [
 ] as const) {
   test(`E2E-07 printing with a ${scheme} device${choice ? ` and ${choice} chosen` : ''} uses black text on white`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    await start(page)
+    await startSample(page)
     if (choice) await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: choice }).click()
     await page.emulateMedia({ media: 'print', colorScheme: scheme })
     // the colours the body is actually drawn in (the build shortens #000000 to #000, so tokens are not compared as text)
@@ -88,7 +88,7 @@ test('E2E-03 the open-licensed fonts load from the site itself under the product
 for (const width of [1512, 1024]) {
   test(`E2E-01a at ${width}px every summary figure stays inside its card, up to £9,999,999.99 (M4 simulated acceptance)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await start(page)
+    await startSample(page)
     await reviewSample(page)
     await page.getByRole('button', { name: 'Hand off to allocation' }).click()
     const fits = await page.locator('[data-testid=alloc-totals] dd').evaluateAll((dds) => {

@@ -178,7 +178,7 @@ Input (allocation settings as in `allocation`; investors carry cash due, not rec
   "fees": [ { "id": "platform", "kind": "percent", "value": 300, "payer": "investors" } ],
   "feeId": "platform",
   "newPayer": "investors" | "company" | "lead",
-  "investors": [ { "id": "c01", "cashDue": 1000000, "scheme": "none" } ],
+  "investors": [ { "id": "c01", "cashDue": 1000000, "scheme": "none", "received": 1000000 } ],
   "applied": { "targets": { "c01": 970000 }, "newCashDue": { "c01": 970000 } }
 }
 ```
@@ -225,7 +225,12 @@ Output (keys sorted):
   `would-join`, `would-leave`, `would-fall-below-minimum`, `invested-differs`. Deal-level blockers have
   `investor: null`. Sorted by (code, investor). `canApply` = no blockers.
 - Non-participants in step 1: `unchanged: true`, `target: null`, `newCashDue` = cashDue, `difference: 0`.
-- `difference` = N_i − cashDue (> 0 top-up, < 0 refund). `topUpTotal` and `refundTotal` are positive amounts.
+- `difference` = N_i − cashDue (> 0 top-up, < 0 lower amount due). `topUpTotal` and `refundTotal` are positive
+  amounts. Top-ups: investors with difference > 0, summed.
+- Refunds (v0.9.2, R-ALL-12.3): optional per-investor input `received` = net received in reconciliation (booked −
+  refunded, integer, may be negative); absent → R = cashDue (paid in full, the v0.9.1 count). Per investor
+  refund_i = max(0, R − N_i) − max(0, R − cashDue); `refundCount` / `refundTotal` = count / sum of refund_i > 0.
+  A lower amount due for someone who has not paid in full is not a refund. `difference` is unchanged.
 - `feeBefore` = `feeId`'s total in the step-1 allocation (null with `applied`); `feeAfter` = its total in the
   step-3 allocation.
 - When step 1 has any blocker: per investor only `cashDue` and `participatingBefore` are filled; `unchanged`,

@@ -1,2 +1,4 @@
 # src/tokens.css is checked by SHA-256 (scripts/check-tokens.mjs): keep its bytes, never convert line endings
 src/tokens.css -text
+# fixtures/senzu are shared with Trunks by SHA-256: keep their CRLF bytes
+fixtures/senzu/*.csv -text

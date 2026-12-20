@@ -1,7 +1,7 @@
 // Text typed in the interface → engine input, with every problem located (Tech Design §2, PRD I-07).
 // No calculation happens here: values are only parsed, then the engines in src/lib validate and compute.
 import { parseDate, parseMoney, parseMultiple, parsePercent, parsePrice, parseYears, trimAscii, type Currency } from './lib/money'
-import { validateReconcile, type BankLine, type Commitment, type ReconcileInput } from './lib/reconcile'
+import { reconcile, validateReconcile, type BankLine, type Commitment, type ReconcileInput } from './lib/reconcile'
 import { validateAllocation, type AllocationInput, type Fee, type OwnFee, type OwnTerms, type PlatformFee, type TaxScheme } from './lib/allocation'
 import { validateHoldings, validateWaterfall, type Holding } from './lib/waterfall'
 import type { InputError } from './lib/outcome'
@@ -190,7 +190,19 @@ export function deriveAllocation(s: Pick<AppState, 'deal' | 'allocation'>): Deri
  * C-ALL-10 scope and settings for "Change who pays a fee": the allocation as typed, and the investors on the list who are
  * not withdrawn and are in the allocation snapshot, with the cash due as on the list.
  */
-export type FeeChangeData = Pick<AppState, 'deal' | 'allocation' | 'commitments' | 'withdrawals' | 'feePayerChanges'>
+export type FeeChangeData = Pick<AppState, 'deal' | 'allocation' | 'commitments' | 'withdrawals' | 'feePayerChanges'> &
+  Partial<Pick<AppState, 'bank' | 'decisions'>>
+
+/**
+ * net received per investor in the current reconciliation; empty when no bank data is given (then everyone counts as
+ * paid in full), null when the reconciliation does not compute — never guessed (Codex M8 r2 #2)
+ */
+function receivedById(s: FeeChangeData): Map<string, number> | null {
+  if (!s.bank || !s.decisions) return new Map()
+  const d = deriveReconcile({ ...s, bank: s.bank, decisions: s.decisions })
+  const o = d.input ? reconcile(d.input) : null
+  return o?.ok ? new Map(o.result.commitments.map((x) => [x.commitment.id, x.received])) : null
+}
 
 export function deriveFeePayerInput(
   s: FeeChangeData,
@@ -205,12 +217,17 @@ export function deriveFeePayerInput(
   const inSnapshot = new Set(s.allocation.investors.map((v) => v.id))
   const inScope = scope ?? ((id: string) => inSnapshot.has(id))
   const investors = s.commitments
-    .filter((r) => inScope(r.id) && !Object.hasOwn(s.withdrawals, r.id))
+    // R-ALL-12.1 / C-ALL-10: not withdrawn and no refund-only flag (Codex M8 r2 #1)
+    .filter((r) => inScope(r.id) && !Object.hasOwn(s.withdrawals, r.id) && trimAscii(r.refundOnly) === '')
     .map((r, i) => {
       const v = commitmentOf(r, s.deal.currency, c, `Investors row ${i + 1}`).value
       return { id: v.id, name: v.name, cashDue: v.cashDue, scheme: v.scheme, reference: v.reference }
     })
   if (c.errors.length) return { input: null, errors: c.errors }
+  // v0.9.2 (R-ALL-12.3): each investor's net received, so the button counts only refunds that are paid out
+  const received = receivedById(s)
+  if (received === null) return { input: null, errors: [{ where: 'Reconciliation', message: 'fix the reconciliation errors first' }] }
+  for (const v of investors) if (received.has(v.id)) Object.assign(v, { received: received.get(v.id)! })
   const { feeBasis, minimum, cap, priceMicros, fees, instrument, platformFee } = a.input
   return { input: { feeBasis, minimum, cap, priceMicros, fees, instrument, platformFee, feeId, to, investors }, errors: [] }
 }

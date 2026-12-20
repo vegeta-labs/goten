@@ -40,7 +40,7 @@ import { commitmentOf, deriveFeePayerInput, deriveReconcile, lineOf } from './de
 import { activeChange, type AdjustmentLine, type FeePayerChange, type Withdrawal } from './lib/adjust'
 import { buildChange, needsConsent, previewFeePayerChange } from './lib/feePayer'
 import { defaultDeal, type DealSettings } from './lib/deal'
-import { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } from './lib/sample'
+import * as SENZU from './lib/sample'
 import type { Holding } from './lib/waterfall'
 import { plainPrice } from './lib/exports'
 import type { AllocationInvestor } from './lib/allocation'
@@ -318,10 +318,14 @@ export function initialState(now = new Date()): AppState {
 }
 
 /**
- * Test Plan §3: the fictional sample, before any review, with nothing handed off yet. The log starts empty (loading
+ * Test Plan §3: the sample (Senzu Labs round since v0.9.2), before any review, with nothing handed off yet. The log starts empty (loading
  * the sample through the reducer writes its first entry); the initials identify the person, not the deal, so they stay.
  */
-export function sampleState(prev: AppState): AppState {
+/** The shape of a sample deal module: ./lib/sample (built in) or ./lib/northwind (test deal N, tests only). */
+export type SampleDeal = typeof SENZU
+
+export function sampleState(prev: AppState, deal: SampleDeal = SENZU): AppState {
+  const { SAMPLE_BANK, SAMPLE_CAP, SAMPLE_COMMITMENTS, SAMPLE_EXIT, SAMPLE_FEES, SAMPLE_PLATFORM_FEE, SAMPLE_PRICE_MICROS, SAMPLE_SETTINGS } = deal
   return {
     ...prev,
     deal: { ...dealText(SAMPLE_SETTINGS), initials: prev.deal.initials },
@@ -344,6 +348,14 @@ export function sampleState(prev: AppState): AppState {
         kind: f.kind,
         value: f.kind === 'percent' ? String(f.value / 100) : plainMoney(f.value),
       })),
+      platformFee: SAMPLE_PLATFORM_FEE && {
+        rate: String(SAMPLE_PLATFORM_FEE.rateBps / 100),
+        minimum: plainMoney(SAMPLE_PLATFORM_FEE.minimum),
+        maximum: SAMPLE_PLATFORM_FEE.maximum === null ? '' : plainMoney(SAMPLE_PLATFORM_FEE.maximum),
+        threshold: SAMPLE_PLATFORM_FEE.addOnThreshold === null ? '' : plainMoney(SAMPLE_PLATFORM_FEE.addOnThreshold),
+        addOnRate: SAMPLE_PLATFORM_FEE.addOnThreshold === null ? '' : String(SAMPLE_PLATFORM_FEE.addOnBps / 100),
+        payer: SAMPLE_PLATFORM_FEE.payer,
+      },
     },
     allocVersion: prev.allocVersion + 1,
     // Test Plan §3 exit terms; the holdings arrive by hand-off
@@ -366,7 +378,8 @@ export type Action =
   | { type: 'acceptDisclaimer' }
   /** the guided tour replays the sample to a given step (docs/en/05_GUIDED_TOUR.md §4) */
   | { type: 'restore'; state: AppState }
-  | { type: 'loadSample' }
+  /** `deal` is for tests only (test deal N, Test Plan §3b); the app always loads the built-in sample */
+  | { type: 'loadSample'; deal?: SampleDeal }
   | { type: 'clearAll' }
   | { type: 'setDeal'; patch: Partial<DealText> }
   | { type: 'replaceCommitments'; rows: CommitmentRow[] }
@@ -622,10 +635,11 @@ const FEE_DATA = new Set<Action['type']>(['editFee', 'deleteFee', 'setDeal', 'im
 /**
  * R-ALL-12.1 / 12.5: why the fee payer change panel is not available, or null. The reducer asks again before applying.
  */
-export function feePayerChangeBlock(s: AppState): string | null {
+/** `ignoreStale`: the tour's end card still offers the panel on an out-of-date allocation (guide v0.3 §8 item 2). */
+export function feePayerChangeBlock(s: AppState, { ignoreStale = false } = {}): string | null {
   if (activeChange(s.feePayerChanges)) return 'A fee payer change is already active. Reverse it before making another.'
   if (s.allocation.handoffVersion === null) return 'Hand off from reconciliation first: the investors here were not carried in from it.'
-  if (allocationStale(s)) return 'The allocation is out of date. Hand off from reconciliation again first.'
+  if (!ignoreStale && allocationStale(s)) return 'The allocation is out of date. Hand off from reconciliation again first.'
   if (s.allocation.editedSinceHandoff) return 'The investor table was edited after the hand-off. Hand off from reconciliation again first.'
   // R-ALL-12.1 v0.9: anyone in scope (not withdrawn, no refund-only flag, in the snapshot) with own fee terms
   const inSnapshot = new Set(s.allocation.investors.map((v) => v.id))
@@ -1018,7 +1032,7 @@ function apply(s: AppState, a: Action, now: () => string): AppState {
     case 'restore':
       return a.state
     case 'loadSample':
-      return sampleState(s)
+      return sampleState(s, a.deal)
     case 'messageCopied':
     case 'logExported':
       return s

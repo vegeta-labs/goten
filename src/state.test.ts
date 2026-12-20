@@ -1,10 +1,13 @@
 // State layer (Tech Design §2): text inputs, snapshots with versions, local saving.
-import { describe, expect, it } from 'vitest'
+import { vi, describe, expect, it } from 'vitest'
 import { allocationStale, exitStale, initialState, loadState, NO_TERMS, parseSaved, reducer, saveState, STORAGE_KEY, type Action, type AppState } from './state'
 import { deriveAllocation, deriveBankLines, deriveDistribution, deriveReconcile } from './derive'
 import { holdingsFromAllocation } from './lib/snapshot'
 import { decide, handoffToAllocation, reconcile } from './lib/reconcile'
 import { allocate } from './lib/allocation'
+
+// Test Plan §3b: these cases were written on test deal N, so the sample module is test deal N here
+vi.mock('./lib/sample', () => import('./lib/northwind'))
 
 const run = (s: AppState, ...actions: Action[]) => actions.reduce(reducer, s)
 const sample = () => run(initialState(new Date('2026-10-20T12:00:00Z')), { type: 'loadSample' })
