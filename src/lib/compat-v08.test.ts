@@ -48,7 +48,12 @@ describe('TC-J-01 v0.8.13 results unchanged without new inputs', () => {
         cap: r(3) ? null : 1 + r(20_000_000),
         priceMicros: 1 + r(5_000_000),
         fees,
-        investors: Array.from({ length: 1 + r(8) }, (_, i) => ({ id: `i${i}`, name: `I${i}`, received: r(10) ? r(5_000_000) : 0, scheme: (['none', 'SEIS', 'EIS'] as const)[r(3)] })),
+        investors: Array.from({ length: 1 + r(8) }, (_, i) => ({
+          id: `i${i}`,
+          name: `I${i}`,
+          received: r(10) ? r(5_000_000) : 0,
+          scheme: (['none', 'SEIS', 'EIS'] as const)[r(3)],
+        })),
       }
       const now = allocate(input)
       const then = allocateV08(input as Parameters<typeof allocateV08>[0])
@@ -56,7 +61,8 @@ describe('TC-J-01 v0.8.13 results unchanged without new inputs', () => {
       if (now.ok && then.ok) {
         expect(v08Allocation(now.result as unknown as Record<string, unknown>), `deal ${n}`).toEqual(then.result)
         // same checks with the same outcome; v0.9 adds the platform-fee checks and rewords the cash-balance label
-        const outcome = (cs: { id: string; kind: string; pass: boolean }[]) => cs.filter((c) => !c.id.startsWith('platform-')).map((c) => [c.id, c.kind, c.pass])
+        const outcome = (cs: { id: string; kind: string; pass: boolean }[]) =>
+          cs.filter((c) => !c.id.startsWith('platform-')).map((c) => [c.id, c.kind, c.pass])
         expect(outcome(now.checks), `deal ${n}`).toEqual(outcome(then.checks))
       }
     }
@@ -74,7 +80,13 @@ describe('TC-J-01 v0.8.13 results unchanged without new inputs', () => {
         exitCosts: r(4) ? 0 : r(1_000_000),
         years100: r(1_000),
         carry: tiered
-          ? { mode: 'tiered', tiers: [{ upTo100: 150n + BigInt(r(200)), rate: r(2_500) }, { upTo100: null, rate: r(4_000) }] }
+          ? {
+              mode: 'tiered',
+              tiers: [
+                { upTo100: 150n + BigInt(r(200)), rate: r(2_500) },
+                { upTo100: null, rate: r(4_000) },
+              ],
+            }
           : { mode: 'fixed', k, h, c: h > 0 && r(2) ? k + 1 + r(10_000 - k) : 0 },
       }
       const now = distribute(input)
@@ -85,7 +97,7 @@ describe('TC-J-01 v0.8.13 results unchanged without new inputs', () => {
         expect(now.result.payees, `exit ${n}`).toEqual([{ name: 'Lead', shareBps: 10_000, amount: now.result.carry }])
       }
     }
-  })
+  }, 60_000) // 1,000 exits: about 1 s locally, over the 5 s default on a loaded CI runner (public v1.6.0 push CI)
 
   it('TC-J-01 reconciliation: 1,000 random statements without refunded or refund-only', () => {
     const r = rng(42)

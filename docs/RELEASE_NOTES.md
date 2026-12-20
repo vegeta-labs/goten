@@ -10,7 +10,7 @@ Rule P9: only what is implemented, tested and deployed is listed. Each line name
 
 Other calculations, rounding, import and export formats and saved data are unchanged. A sample saved by an earlier version stays as it was until the sample is loaded again.
 
-Counts at release: 594 unit tests, 285 of 285 due test-plan cases, 44 end-to-end tests covering 14 of 14 planned end-to-end cases, 358 of 358 mutants caught (full run), the Python oracle's self-check 358 of 358.
+Counts at release: 594 unit tests, 285 of 285 due test-plan cases, 44 end-to-end tests covering 14 of 14 planned end-to-end cases, 358 of 358 mutants caught (full run), the Python oracle's self-check 358 of 358 and 3,000 generated cases agreeing with it (the same generated set as in v1.5.0; the new R-ALL-12.3 refund count is checked by fixed cases, TC-ALL-53).
 
 ## v1.5.1 (2026-11-26): Fields no longer zoom the page on an iPhone, and the new drop-down menus match the others
 
