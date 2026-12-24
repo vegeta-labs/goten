@@ -12,3 +12,5 @@ playwright-report
 # local notes that never go into the repository
 private/
 .mutation-restore.json
+packages/deal-calc/dist
+packages/deal-calc/LICENSE

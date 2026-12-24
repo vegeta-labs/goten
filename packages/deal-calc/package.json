@@ -1,0 +1,26 @@
+{
+  "name": "@vegeta/deal-calc",
+  "version": "0.9.2",
+  "description": "Goten's calculation engine (goten-rules/0.9): reconciliation, closing allocation, exit distribution and the allocation hand-off, built from Goten src/lib.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "papaparse": "5.7.0"
+  }
+}

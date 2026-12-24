@@ -1,8 +1,8 @@
-English snapshot of docs/03_RULES_AND_REVIEW.md (Chinese, source of truth) at release v1.0.0, translated on 2026-10-20, updated on 2026-11-03. Checked against the Chinese source on 2026-11-12.
+English snapshot of docs/03_RULES_AND_REVIEW.md (Chinese, source of truth) at release v1.0.0, translated on 2026-10-20, updated on 2026-11-03. Checked against the Chinese source on 2026-12-24.
 
 # Goten — Deal Calculations — Product rules, development rules and review process
 
-Version v0.7.8 (last revised 2026-11-12) · 2026-10-17 · Status: **Approved (2026-10-17)**; v0.7.1 adds the "progress record" Definition of Done item at the owner's request (a process change; it does not affect requirements or calculation rules)
+Version v0.7.9 (last revised 2026-12-24) · 2026-10-17 · Status: **Approved (2026-10-17)**; v0.7.1 adds the "progress record" Definition of Done item at the owner's request (a process change; it does not affect requirements or calculation rules)
 
 - v0.1 → v0.2: changed in response to Codex review items #19 #20 #22 (you cannot approve your own PR, release timing, anonymised feedback, scope freeze).
 - v0.7.1 → v0.7.2 (2026-10-20, clarification): D2 now says the hurdle is exact too, as in PRD C-01.
@@ -12,6 +12,7 @@ Version v0.7.8 (last revised 2026-11-12) · 2026-10-17 · Status: **Approved (20
 - v0.7.5 → v0.7.6 (2026-11-11, process): G3 adds checks before and after each public push; release notes are written in the development repository first and come over with the public push; this public repository is never edited directly (owner: "as suggested").
 - v0.7.6 → v0.7.7 (2026-11-12, process): G3 adds step 5, checking the organization page on release day (owner: "do option C directly").
 - v0.7.7 → v0.7.8 (2026-11-12, process): every release-notes heading must carry a one-line title written for users; the website's Changelog page uses it as it is (owner, passed on by the website session).
+- v0.7.8 → v0.7.9 (2026-12-24, process): the engine package `@vegeta/deal-calc` is in this public repository (owner: "agreed"); the checks before a public push allow only its tarball, `SHA256SUMS` and `VERSIONS` from `release/`, and scan the unpacked tarball.
 
 ---
 
@@ -91,7 +92,7 @@ In the owner's words: an hour from request to delivery for this is too slow. The
    - Write the release notes (listing only tested features) in the private development repository first and merge them; they come over with this public push.
    - Every release-notes heading carries a title, as `## vX.Y.Z (YYYY-MM-DD): Title`: one English sentence saying what users can now do or what changed, with no full stop, no milestone, requirement or PR numbers (M5, R-X-04, #34 and the like), no claim beyond that version's body, and clear to a visitor who has never used the app. The website's Changelog page uses this line as it is.
    - Merge `main` into `release` in the private development repository (kept as a record).
-   - Before pushing, run the three release checks kept in the private development repository on the copy about to be pushed; if any fails, do not push: a private-content scan (private names from a list kept outside the repositories, e-mail addresses, local paths, private repository names; new commits must have the noreply author and committer), a public-file check (`README.md`, `docs/RELEASE_NOTES.md` and `docs/en/` byte-identical to the development repository, and no development-only file), and a version-label check (the README's live release equals the newest release-notes heading).
+   - Before pushing, run the three release checks kept in the private development repository on the copy about to be pushed; if any fails, do not push: a private-content scan (private names from a list kept outside the repositories, e-mail addresses, local paths, private repository names, the engine tarball unpacked and scanned too; new commits must have the noreply author and committer), a public-file check (`README.md`, `docs/RELEASE_NOTES.md`, `docs/en/` and the engine package in `packages/deal-calc/` and `release/deal-calc/` byte-identical to the development repository, and no development-only file), and a version-label check (the README's live release equals the newest release-notes heading).
    - Refresh `main` of this repository (`vegeta-labs/goten`) with the usual public-refresh checks (noreply author, identity check); its CI must pass.
    - After pushing, record the path and SHA-256 of every file of this repository, with both commits, in a manifest in the private development repository, merged there on the same day as the public push; its weekly check compares this repository with that manifest (between the push and that merge, or the tag, the weekly check fails).
    - This public repository is never edited directly: every change, documentation included, is made in the private development repository first and comes over by this step.
